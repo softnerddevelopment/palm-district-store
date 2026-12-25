@@ -1,0 +1,479 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #0A0A0A; }
+    a { color: #A56BFF; text-decoration: none; }
+    a:hover { color: #C6A6FF; }
+    /* ── MOTION SYSTEM ─────────────────────────────────────────────
+       Ambient loops always run. Scroll-driven reveals only attach where
+       the browser supports view() timelines — the default state is fully
+       visible, so nothing ever hides if it does not.                */
+    @keyframes railX   { to { transform: translateX(-50%); } }
+    @keyframes railY   { to { transform: translateY(-50%); } }
+    @keyframes floaty  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes aura    { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .85; }
+                         50%      { transform: translate(3%, -4%) scale(1.08); opacity: 1; } }
+    @keyframes sweep   { 0% { transform: translateX(-140%) skewX(-18deg); }
+                         60%, 100% { transform: translateX(320%) skewX(-18deg); } }
+    @keyframes softPulse { 0%, 100% { opacity: 1; transform: scale(1); }
+                           50%      { opacity: .45; transform: scale(.86); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+
+    .rail   { display: flex; width: max-content; animation: railX 56s linear infinite; }
+    .rail:hover { animation-play-state: paused !important; }
+    .rail--fast { animation-duration: 34s; }
+    .rail--pay  { animation-duration: 46s; }
+    .fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+
+    .vwrap { overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); }
+    .vcol { display: flex; flex-direction: column; animation: railY 46s linear infinite; }
+    .vcol--b { animation-duration: 38s; animation-direction: reverse; }
+    .vcol--c { animation-duration: 54s; }
+    .vwrap:hover .vcol { animation-play-state: paused !important; }
+
+    .float { animation: floaty 7s ease-in-out infinite; }
+    .float--b { animation-duration: 9s; animation-delay: -2.5s; }
+    .float--c { animation-duration: 8s; animation-delay: -4s; }
+    .aura  { animation: aura 14s ease-in-out infinite; }
+    .dot   { animation: softPulse 2.4s ease-in-out infinite; }
+
+    .shine { position: relative; overflow: hidden; }
+    .shine::after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 42px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+      animation: sweep 5.5s ease-in-out infinite; }
+
+    .lift { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1); }
+    .lift:hover { transform: translateY(-6px); box-shadow: 0 40px 80px -50px rgba(0,0,0,.95); }
+    .lift-img { transition: transform .7s cubic-bezier(.22,1,.36,1); }
+    .lift:hover .lift-img { transform: scale(1.045); }
+
+    @keyframes rvUp    { from { opacity: 0; transform: translateY(42px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvLeft  { from { opacity: 0; transform: translateX(-52px); }  to { opacity: 1; transform: none; } }
+    @keyframes rvRight { from { opacity: 0; transform: translateX(52px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvScale { from { opacity: 0; transform: scale(.93) translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes rvWipe  { from { opacity: 0; clip-path: inset(0 100% 0 0); }  to { opacity: 1; clip-path: inset(0 0 0 0); } }
+    @keyframes rvBlur  { from { opacity: 0; filter: blur(14px); transform: translateY(20px); }
+                         to   { opacity: 1; filter: blur(0);    transform: none; } }
+    @keyframes parUp   { from { transform: translateY(60px); } to { transform: translateY(-60px); } }
+    @keyframes parDown { from { transform: translateY(-34px); } to { transform: translateY(34px); } }
+    @keyframes growW   { from { width: 0; } }
+
+    @supports (animation-timeline: view()) {
+      .rv, .rv-l, .rv-r, .rv-s, .rv-w, .rv-b {
+        animation-timeline: view(); animation-fill-mode: both;
+        animation-timing-function: cubic-bezier(.22,1,.36,1);
+        animation-range: entry 6% cover 32%;
+      }
+      .rv   { animation-name: rvUp; }
+      .rv-l { animation-name: rvLeft; }
+      .rv-r { animation-name: rvRight; }
+      .rv-s { animation-name: rvScale; }
+      .rv-w { animation-name: rvWipe; }
+      .rv-b { animation-name: rvBlur; }
+      .d1 { animation-range: entry 9%  cover 35%; }
+      .d2 { animation-range: entry 12% cover 38%; }
+      .d3 { animation-range: entry 15% cover 41%; }
+      .d4 { animation-range: entry 18% cover 44%; }
+      .d5 { animation-range: entry 21% cover 47%; }
+      .par   { animation: parUp linear both;   animation-timeline: view(); animation-range: cover; }
+      .par-r { animation: parDown linear both; animation-timeline: view(); animation-range: cover; }
+      .bar   { animation: growW linear both;   animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    }
+  </style>
+</helmet>
+
+<div style="width: 1560px; background: #0A0A0A; color: #F4F2F7; font-family: Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 56px 60px 64px; box-sizing: border-box;">
+
+  <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px;">
+    <span style="font-size: 11.5px; letter-spacing: .26em; color: #7E7889;">OVERLAYS</span>
+    <h2 style="margin: 0; font-size: 36px; font-weight: 600; letter-spacing: -.035em;">Every popup the store opens</h2>
+    <p style="margin: 0; font-size: 14.5px; line-height: 1.7; color: #8B8598; max-width: 760px;">
+      Package options, gifting, both login gates, the escrow explainer and the small
+      overlays. Each sits on a 94 percent onyx scrim over the page behind it — no
+      outlines anywhere, depth comes from the surface step and a long soft shadow.
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px;">
+
+    <!-- 01 PACKAGE OPTIONS -->
+    <div class="rv-s d1" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">01 · PACKAGE OPTIONS — SHOWN BEFORE THE BASKET</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); display: flex; align-items: center; justify-content: center; padding: 26px;">
+        <img src="ui-inventory.jpg" alt="The product page dimmed behind the popup" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .16;">
+        <div style="position: relative; width: 100%; border-radius: 22px; background: #131316; box-shadow: 0 60px 120px -50px rgba(0,0,0,.98); display: flex; flex-direction: column; overflow: hidden;">
+          <div style="padding: 24px 26px 18px; display: flex; align-items: flex-start; gap: 16px;">
+            <span style="width: 54px; height: 54px; border-radius: 14px; overflow: hidden; flex: 0 0 54px;">
+              <img src="ui-inventory.jpg" alt="DINO Inventory thumbnail" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+            </span>
+            <div style="display: flex; flex-direction: column; gap: 5px;">
+              <span style="font-size: 10.5px; letter-spacing: .22em; color: #7E7889;">CONFIGURE YOUR PURCHASE</span>
+              <span style="font-size: 21px; font-weight: 600; letter-spacing: -.02em;">DINO Inventory</span>
+            </div>
+            <span style="margin-left: auto; width: 34px; height: 34px; border-radius: 10px; background: #1D1A25; color: #9C96A8; font-size: 15px; display: flex; align-items: center; justify-content: center; flex: 0 0 34px;">✕</span>
+          </div>
+
+          <div style="padding: 0 26px 22px; display: flex; flex-direction: column; gap: 18px;">
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-size: 12.5px; color: #C6C1D0;">CFX licence key <span style="color: #C6A6FF;">*</span></span>
+              <div style="height: 46px; border-radius: 12px; background: #191920; display: flex; align-items: center; justify-content: space-between; padding: 0 15px;">
+                <span style="font-family: ui-monospace, monospace; font-size: 13px; color: #F4F2F7;">cfxk_1f2b8a4d9c</span>
+                <span style="display: flex; align-items: center; gap: 7px; font-size: 12px; color: #7DDBA3;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>Verified
+                </span>
+              </div>
+              <span style="font-size: 11.5px; color: #8B8598;">The script is bound to this key. Find it in your Cfx.re portal.</span>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-size: 12.5px; color: #C6C1D0;">Framework <span style="color: #C6A6FF;">*</span></span>
+              <div style="height: 46px; border-radius: 12px; background: #191920; display: flex; align-items: center; justify-content: space-between; padding: 0 15px;">
+                <span style="font-size: 13.5px;">QBCore</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8B8598" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="font-size: 12.5px; color: #C6C1D0;">UI accent</span>
+              <div style="display: flex; gap: 9px;">
+                <span style="width: 40px; height: 40px; border-radius: 11px; background: #7B2CFF; display: flex; align-items: center; justify-content: center;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+                </span>
+                <span style="width: 40px; height: 40px; border-radius: 11px; background: #A56BFF;"></span>
+                <span style="width: 40px; height: 40px; border-radius: 11px; background: #5A18C7;"></span>
+                <span style="width: 40px; height: 40px; border-radius: 11px; background: #3B0066;"></span>
+                <span style="width: 40px; height: 40px; border-radius: 11px; background: #191920; color: #8B8598; font-size: 17px; display: flex; align-items: center; justify-content: center;">+</span>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <span style="font-size: 12.5px; color: #C6C1D0;">Optional extras</span>
+              <div style="display: flex; align-items: center; gap: 12px; background: #191920; border-radius: 12px; padding: 13px 15px;">
+                <span style="width: 20px; height: 20px; border-radius: 6px; background: {{accent}}; display: flex; align-items: center; justify-content: center;">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+                </span>
+                <span style="font-size: 13.5px;">Item image pack (2,400 icons)</span>
+                <span style="margin-left: auto; font-size: 13px; color: #C6A6FF;">+$7.99</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #191920; border-radius: 12px; padding: 13px 15px;">
+                <span style="width: 20px; height: 20px; border-radius: 6px; background: #221E2B;"></span>
+                <span style="font-size: 13.5px; color: #C6C1D0;">Install for me on your server</span>
+                <span style="margin-left: auto; font-size: 13px; color: #8B8598;">+$24.99</span>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <span style="font-size: 12.5px; color: #C6C1D0;">Quantity</span>
+                <div style="height: 46px; display: flex; align-items: center; gap: 4px; background: #191920; border-radius: 12px; padding: 0 6px;">
+                  <span style="width: 32px; height: 32px; border-radius: 9px; background: #221E2B; color: #C6C1D0; font-size: 16px; display: flex; align-items: center; justify-content: center;">−</span>
+                  <span style="width: 34px; text-align: center; font-size: 14px;">1</span>
+                  <span style="width: 32px; height: 32px; border-radius: 9px; background: #221E2B; color: #C6C1D0; font-size: 16px; display: flex; align-items: center; justify-content: center;">+</span>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1;">
+                <span style="font-size: 12.5px; color: #C6C1D0;">Note to the developer</span>
+                <div style="height: 46px; border-radius: 12px; background: #191920; display: flex; align-items: center; padding: 0 15px; font-size: 13.5px; color: #7E7889;">Optional</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: auto; background: #17171B; padding: 20px 26px; display: flex; align-items: center; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 2px;">
+              <span style="font-size: 11.5px; color: #8B8598;">Total with options</span>
+              <span style="font-size: 24px; font-weight: 600; letter-spacing: -.02em;">$42.98</span>
+            </div>
+            <span style="margin-left: auto; height: 48px; padding: 0 16px; border-radius: 12px; background: #221E2B; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center;">Cancel</span>
+            <span style="height: 48px; padding: 0 26px; border-radius: 12px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 14.5px; font-weight: 600; display: flex; align-items: center;">Add to basket</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 GIFT -->
+    <div class="rv-s d2" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">02 · GIFT THIS PACKAGE</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); display: flex; align-items: center; justify-content: center; padding: 26px;">
+        <img src="ui-phone.jpg" alt="The store dimmed behind the popup" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14;">
+        <div style="position: relative; width: 100%; max-width: 460px; border-radius: 22px; background: #131316; padding: 30px; box-shadow: 0 60px 120px -50px rgba(0,0,0,.98); display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <span style="width: 46px; height: 46px; border-radius: 13px; background: #1C1826; display: flex; align-items: center; justify-content: center; margin-bottom: 4px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A56BFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v8.5A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5V11Z"/><path d="M3 7.5h18V11H3zM12 7.5V21"/><path d="M12 7.5S10.8 3 8.6 3a2.2 2.2 0 0 0 0 4.5H12Zm0 0S13.2 3 15.4 3a2.2 2.2 0 0 1 0 4.5H12Z"/></svg>
+              </span>
+              <span style="font-size: 23px; font-weight: 600; letter-spacing: -.03em;">Gift DINO Phone</span>
+            </div>
+            <span style="width: 34px; height: 34px; border-radius: 10px; background: #1D1A25; color: #9C96A8; font-size: 15px; display: flex; align-items: center; justify-content: center; flex: 0 0 34px;">✕</span>
+          </div>
+          <p style="margin: 0; font-size: 13.5px; line-height: 1.7; color: #8B8598;">
+            Enter the Cfx.re username of the person you are gifting to. The licence
+            binds to their key, not yours, and they get the download the moment the
+            payment clears.
+          </p>
+          <div style="display: flex; flex-direction: column; gap: 9px;">
+            <span style="font-size: 12.5px; color: #C6C1D0;">Their username</span>
+            <div style="height: 50px; border-radius: 13px; background: #191920; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;">
+              <span style="font-size: 14.5px;">mikroWav</span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #7DDBA3;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>Found on CFX
+              </span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 9px;">
+            <span style="font-size: 12.5px; color: #C6C1D0;">Message on the gift</span>
+            <div style="height: 84px; border-radius: 13px; background: #191920; padding: 14px 16px; font-size: 13.5px; color: #B4AEC2; line-height: 1.6;">
+              Happy launch week — go break something.
+            </div>
+          </div>
+          <div style="background: #191920; border-radius: 13px; padding: 15px 16px; display: flex; align-items: center; gap: 12px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A6FF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v.1M12 11.4v4.4"/></svg>
+            <span style="font-size: 12.5px; line-height: 1.6; color: #8B8598;">A gift cannot be transferred again once it is claimed.</span>
+          </div>
+          <div style="display: flex; gap: 10px; margin-top: 2px;">
+            <span style="height: 48px; flex-grow: 1; border-radius: 12px; background: #221E2B; color: #C6C1D0; font-size: 14px; display: flex; align-items: center; justify-content: center;">Cancel</span>
+            <span style="height: 48px; flex-grow: 1; border-radius: 12px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center;">Confirm gift</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 03 CFX LOGIN -->
+    <div class="rv-s d3" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">03 · CFX.RE LOGIN GATE</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); display: flex; align-items: center; justify-content: center; padding: 26px;">
+        <img src="ui-hero.jpg" alt="The store dimmed behind the login gate" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14;">
+        <div style="position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: #131316; padding: 34px 32px; box-shadow: 0 60px 120px -50px rgba(0,0,0,.98); display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
+          <span style="width: 62px; height: 62px; border-radius: 18px; background: #1C1826; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A56BFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 8.1a.75.75 0 0 0 0 1.06l1.72 1.72H4.4a.75.75 0 1 0 0 1.5h8.12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l3-3a1.5 1.5 0 0 0 0-2.12l-3-3a.75.75 0 0 0-1.06 0Z"/><path d="M12.4 3.6a8.4 8.4 0 1 1 0 16.8"/></svg>
+          </span>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 23px; font-weight: 600; letter-spacing: -.03em;">Sign in with Cfx.re</span>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">
+              To add this package to your basket, link your Cfx.re account. That is how
+              the licence binds to your server key and how your downloads stay in one
+              place.
+            </p>
+          </div>
+          <div style="width: 100%; height: 52px; border-radius: 13px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 14.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.8 8.1a.75.75 0 0 0 0 1.06l1.72 1.72H4.4a.75.75 0 1 0 0 1.5h8.12l-1.72 1.72a.75.75 0 1 0 1.06 1.06l3-3a1.5 1.5 0 0 0 0-2.12l-3-3a.75.75 0 0 0-1.06 0Z"/></svg>
+            Continue with Cfx.re
+          </div>
+          <div style="width: 100%; background: #191920; border-radius: 13px; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: left;">
+            <span style="font-size: 12px; letter-spacing: .18em; color: #7E7889;">WE ASK FOR</span>
+            <sc-for list="{{scopes}}" as="s" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+                <span style="font-size: 13px; color: #B4AEC2;">{{s.label}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; color: #7E7889;">We never see your Cfx.re password.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 04 DISCORD LOGIN -->
+    <div class="rv-s d1" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">04 · DISCORD LOGIN GATE</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); display: flex; align-items: center; justify-content: center; padding: 26px;">
+        <img src="ui-jobs.jpg" alt="The store dimmed behind the login gate" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14;">
+        <div style="position: relative; width: 100%; max-width: 440px; border-radius: 22px; background: #131316; padding: 34px 32px; box-shadow: 0 60px 120px -50px rgba(0,0,0,.98); display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center;">
+          <span style="width: 62px; height: 62px; border-radius: 18px; background: #1C1826; display: flex; align-items: center; justify-content: center;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A56BFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5A15 15 0 0 1 12 6a15 15 0 0 1 3.5.5M7 18s1.4 1.2 5 1.2S17 18 17 18M6.6 6.9C4.9 9.7 4.4 13.4 5 17c1.4.9 2.7 1.3 2.7 1.3M17.4 6.9c1.7 2.8 2.2 6.5 1.6 10.1-1.4.9-2.7 1.3-2.7 1.3"/><circle cx="9.2" cy="12.4" r="1.2"/><circle cx="14.8" cy="12.4" r="1.2"/></svg>
+          </span>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <span style="font-size: 23px; font-weight: 600; letter-spacing: -.03em;">Link your Discord</span>
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">
+              This package grants a support role and access to the private customer
+              channels. Link Discord so we know which account to give the role to.
+            </p>
+          </div>
+          <div style="width: 100%; height: 52px; border-radius: 13px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 14.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            Continue with Discord
+          </div>
+          <div style="width: 100%; background: #191920; border-radius: 13px; padding: 16px; display: flex; align-items: center; gap: 12px; text-align: left;">
+            <span style="width: 38px; height: 38px; border-radius: 11px; background: #221D2E; color: #A56BFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;">K</span>
+            <div style="display: flex; flex-direction: column;">
+              <span style="font-size: 13.5px; font-weight: 500;">kaelen_</span>
+              <span style="font-size: 12px; color: #8B8598;">Already linked · change account</span>
+            </div>
+            <span style="margin-left: auto; font-size: 12.5px; color: #7DDBA3;">Connected</span>
+          </div>
+          <span style="font-size: 12px; color: #7E7889;">Skip this and the package still delivers — you just miss the role.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 05 ESCROW EXPLAINER -->
+    <div class="rv-s d2" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">05 · WHAT THE ESCROW TAG MEANS</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); display: flex; align-items: center; justify-content: center; padding: 26px;">
+        <img src="ui-housing.jpg" alt="The product page dimmed behind the popup" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14;">
+        <div style="position: relative; width: 100%; border-radius: 22px; background: #131316; box-shadow: 0 60px 120px -50px rgba(0,0,0,.98); overflow: hidden;">
+          <div style="padding: 26px 28px 18px; display: flex; align-items: flex-start; gap: 16px;">
+            <span style="width: 48px; height: 48px; border-radius: 14px; background: #1C1826; display: flex; align-items: center; justify-content: center; flex: 0 0 48px;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#A56BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.4v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.4L12 3.5Z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>
+            </span>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <div style="display: flex; align-items: center; gap: 9px;">
+                <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 5px 10px; border-radius: 6px;">ESCROW</span>
+                <span style="font-size: 12px; color: #8B8598;">on 22 of 26 scripts</span>
+              </div>
+              <span style="font-size: 21px; font-weight: 600; letter-spacing: -.02em;">Protected, not locked shut</span>
+            </div>
+            <span style="margin-left: auto; width: 34px; height: 34px; border-radius: 10px; background: #1D1A25; color: #9C96A8; font-size: 15px; display: flex; align-items: center; justify-content: center; flex: 0 0 34px;">✕</span>
+          </div>
+
+          <div style="padding: 0 28px 26px; display: flex; flex-direction: column; gap: 18px;">
+            <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">
+              Escrow is the Cfx.re protection system. It stops the compiled logic being
+              copied or resold. It does not stop you configuring, theming or extending
+              the script — here is the exact split.
+            </p>
+
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+              <div style="background: #191920; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 11px;">
+                <span style="font-size: 12px; letter-spacing: .16em; color: #7DDBA3;">OPEN TO YOU</span>
+                <sc-for list="{{escrowOpen}}" as="o" hint-placeholder-count="5">
+                  <div style="display: flex; align-items: center; gap: 9px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+                    <span style="font-size: 13px; color: #C6C1D0;">{{o.label}}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="background: #191920; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 11px;">
+                <span style="font-size: 12px; letter-spacing: .16em; color: #C6A6FF;">PROTECTED</span>
+                <sc-for list="{{escrowLocked}}" as="o" hint-placeholder-count="4">
+                  <div style="display: flex; align-items: center; gap: 9px;">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C6A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.4 10.5V8a3.6 3.6 0 0 1 7.2 0v2.5"/></svg>
+                    <span style="font-size: 13px; color: #C6C1D0;">{{o.label}}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="background: #191920; border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 12px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A6FF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v.1M12 11.4v4.4"/></svg>
+              <span style="font-size: 12.5px; line-height: 1.6; color: #8B8598;">
+                Need a locked file opened? Ask. We have done it before and the change
+                ships to everyone in the next version.
+              </span>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+              <span style="height: 46px; padding: 0 20px; border-radius: 12px; background: #F4F2F7; color: #0A0A0A; font-size: 13.5px; font-weight: 600; display: flex; align-items: center;">Read the licence</span>
+              <span style="height: 46px; padding: 0 20px; border-radius: 12px; background: #221E2B; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center;">Open the GitBook page</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 SMALL OVERLAYS -->
+    <div class="rv-s d3" style="display: flex; flex-direction: column; gap: 14px;">
+      <span style="font-size: 12px; letter-spacing: .18em; color: #8B8598;">06 · SMALL OVERLAYS</span>
+      <div style="position: relative; height: 700px; border-radius: 24px; overflow: hidden; background: rgba(8,8,10,.94); padding: 26px; display: flex; flex-direction: column; gap: 16px;">
+        <img src="ui-garage.jpg" alt="The store dimmed behind the overlays" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .14;">
+
+        <!-- currency switcher -->
+        <div style="position: relative; display: flex; gap: 16px;">
+          <div style="width: 210px; background: #131316; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 40px 80px -44px rgba(0,0,0,.98);">
+            <span style="font-size: 11px; letter-spacing: .18em; color: #7E7889; padding: 8px 12px 6px;">CURRENCY</span>
+            <sc-for list="{{currencies}}" as="c" hint-placeholder-count="5">
+              <div style="padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: {{c.bg}}; color: {{c.fg}}; display: flex; align-items: center; justify-content: space-between;">
+                {{c.label}}<span style="font-size: 12.5px; color: {{c.dim}};">{{c.sym}}</span>
+              </div>
+            </sc-for>
+          </div>
+
+          <!-- toasts -->
+          <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 10px;">
+            <div style="background: #131316; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.95);">
+              <span style="width: 34px; height: 34px; border-radius: 10px; background: #1C2A1F; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 13.5px; font-weight: 500;">Added to your basket</span>
+                <span style="font-size: 12px; color: #8B8598;">DINO Inventory · QBCore</span>
+              </div>
+            </div>
+            <div style="background: #131316; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.95);">
+              <span style="width: 34px; height: 34px; border-radius: 10px; background: #2A2338; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6A6FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v.1M12 11.4v4.4"/></svg>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 13.5px; font-weight: 500;">Pick a framework first</span>
+                <span style="font-size: 12px; color: #8B8598;">Required before this can be added</span>
+              </div>
+            </div>
+            <div style="background: #131316; border-radius: 14px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 30px 60px -40px rgba(0,0,0,.95);">
+              <span style="width: 34px; height: 34px; border-radius: 10px; background: #2A1D24; display: flex; align-items: center; justify-content: center;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E08AA6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </span>
+              <div style="display: flex; flex-direction: column; gap: 2px;">
+                <span style="font-size: 13.5px; font-weight: 500;">That CFX key is already licensed</span>
+                <span style="font-size: 12px; color: #8B8598;">Check your Tebex library</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- lightbox -->
+        <div style="position: relative; flex-grow: 1; background: #131316; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; padding: 22px;">
+          <img src="ui-banking.jpg" alt="A screenshot opened full screen in the lightbox" style="max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; display: block;">
+          <span style="position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; background: rgba(10,10,10,.66); color: #E6E2EE; font-size: 15px; display: flex; align-items: center; justify-content: center;">✕</span>
+          <span style="position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); background: rgba(10,10,10,.7); color: #C6C1D0; font-size: 12px; padding: 6px 14px; border-radius: 20px;">Screenshot 5 of 5 · click anywhere to close</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{
+  "accent": {"editor": "color", "default": "#7B2CFF", "options": ["#7B2CFF", "#A56BFF", "#5A18C7", "#3B0066"], "section": "Brand"}
+}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#7B2CFF',
+      scopes: [
+        { label: 'Your username and Cfx.re id' },
+        { label: 'The server keys on your account' },
+        { label: 'Nothing else — no email, no password' }
+      ],
+      escrowOpen: [
+        { label: 'config.lua' }, { label: 'Every locale file' },
+        { label: 'The NUI stylesheet' }, { label: 'All exports and events' },
+        { label: 'Item and shop definitions' }
+      ],
+      escrowLocked: [
+        { label: 'The compiled server core' }, { label: 'The licence check' },
+        { label: 'Anti-tamper routines' }, { label: 'Resale and redistribution' }
+      ],
+      currencies: [
+        { label: 'US dollar',      sym: 'USD', bg: '#221D2E', fg: '#F4F2F7', dim: '#B4AEC2' },
+        { label: 'Euro',           sym: 'EUR', bg: 'transparent', fg: '#9C96A8', dim: '#7E7889' },
+        { label: 'Pound sterling', sym: 'GBP', bg: 'transparent', fg: '#9C96A8', dim: '#7E7889' },
+        { label: 'Brazilian real', sym: 'BRL', bg: 'transparent', fg: '#9C96A8', dim: '#7E7889' },
+        { label: 'Polish zloty',   sym: 'PLN', bg: 'transparent', fg: '#9C96A8', dim: '#7E7889' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

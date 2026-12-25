@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>PULSAR — Premium Game Server Store</title>
+<meta name="description" content="PULSAR Store — ranks, crates, cosmetics and coin bundles for the PULSAR network. Instant delivery, secure checkout powered by Tebex." />
+<meta name="theme-color" content="#05060f" />
+<meta property="og:title" content="PULSAR — Premium Game Server Store" />
+<meta property="og:description" content="Instant delivery. Secure checkout. 40,000+ players served." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9889;</text></svg>" />
+</head>
+<body>
+
+<!-- ============ PRELOADER ============ -->
+<div class="preloader" id="preloader" aria-hidden="true">
+  <div class="preloader__inner">
+    <div class="preloader__mark">
+      <svg viewBox="0 0 100 100" class="preloader__ring">
+        <circle cx="50" cy="50" r="44" class="ring-track"/>
+        <circle cx="50" cy="50" r="44" class="ring-fill" id="ringFill"/>
+      </svg>
+      <span class="preloader__bolt">⚡</span>
+    </div>
+    <div class="preloader__label">
+      <span class="preloader__word">PULSAR</span>
+      <span class="preloader__pct" id="preloaderPct">0%</span>
+    </div>
+    <div class="preloader__bar"><i id="preloaderBar"></i></div>
+    <p class="preloader__status" id="preloaderStatus">Connecting to node…</p>
+  </div>
+</div>
+
+<!-- ============ FX LAYERS ============ -->
+<canvas id="spaceCanvas" class="space-canvas" aria-hidden="true"></canvas>
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="noise-overlay" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"><i id="scrollProgress"></i></div>
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+<div class="fly-layer" id="flyLayer" aria-hidden="true"></div>
+
+<!-- ============ HEADER ============ -->
+<header class="header" id="header">
+  <div class="header__inner">
+    <a href="#top" class="logo" data-cursor="hover">
+      <span class="logo__glyph">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M17.6 2 6 18.2h7.4L12.2 30 26 13.4h-7.8z"/></svg>
+      </span>
+      <span class="logo__text">PULSAR<em>.store</em></span>
+    </a>
+
+    <nav class="nav" id="nav" aria-label="Primary">
+      <a href="#store" class="nav__link" data-cursor="hover"><span>Store</span></a>
+      <a href="#ranks" class="nav__link" data-cursor="hover"><span>Ranks</span></a>
+      <a href="#features" class="nav__link" data-cursor="hover"><span>Why us</span></a>
+      <a href="#reviews" class="nav__link" data-cursor="hover"><span>Reviews</span></a>
+      <a href="#faq" class="nav__link" data-cursor="hover"><span>FAQ</span></a>
+      <i class="nav__pill" id="navPill" aria-hidden="true"></i>
+    </nav>
+
+    <div class="header__actions">
+      <button class="icon-btn" id="searchOpen" aria-label="Search products" data-cursor="hover">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <button class="cart-btn magnetic" id="cartOpen" aria-label="Open cart" data-cursor="hover">
+        <svg viewBox="0 0 24 24"><path d="M4 5h2l2.2 10.2A2 2 0 0 0 10.16 17h7.5a2 2 0 0 0 1.96-1.6L21 8H6.4"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+        <span class="cart-btn__count" id="cartCount">0</span>
+      </button>
+      <a href="#store" class="btn btn--primary btn--sm magnetic hide-sm" data-cursor="hover"><span>Browse store</span></a>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<!-- mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <nav>
+    <a href="#store" data-mm>Store</a>
+    <a href="#ranks" data-mm>Ranks</a>
+    <a href="#features" data-mm>Why us</a>
+    <a href="#reviews" data-mm>Reviews</a>
+    <a href="#faq" data-mm>FAQ</a>
+  </nav>
+  <div class="mobile-menu__foot">
+    <span class="mono">play.pulsar.gg</span>
+    <button class="btn btn--ghost btn--sm" data-copy-ip>Copy IP</button>
+  </div>
+</div>
+
+<main id="top">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="hero">
+  <div class="hero__aura" data-parallax="0.05"></div>
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <div class="chip reveal" data-reveal>
+        <span class="chip__dot"></span>
+        <span id="playersOnline">1,284</span> players online · Season 7 live
+      </div>
+
+      <h1 class="hero__title">
+        <span class="line reveal" data-reveal><span class="scramble" data-text="Power up">Power up</span></span>
+        <span class="line reveal" data-reveal><span class="grad">your gameplay</span></span>
+        <span class="line reveal" data-reveal>in one click.</span>
+      </h1>
+
+      <p class="hero__sub reveal" data-reveal>
+        Ranks, crates, cosmetics and coin bundles — delivered to your account
+        in under 10 seconds. Secure checkout powered by Tebex, 24/7 support,
+        no login required.
+      </p>
+
+      <div class="hero__cta reveal" data-reveal>
+        <a href="#store" class="btn btn--primary magnetic" data-cursor="explore">
+          <span>Explore the store</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </a>
+        <button class="ip-copy magnetic" data-copy-ip data-cursor="copy">
+          <span class="ip-copy__label">Server IP</span>
+          <span class="ip-copy__value mono">play.pulsar.gg</span>
+          <span class="ip-copy__icon">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="hero__stats reveal" data-reveal>
+        <div class="stat"><b class="count" data-count="41820">0</b><span>orders delivered</span></div>
+        <div class="stat"><b class="count" data-count="9" data-suffix="s">0</b><span>avg delivery</span></div>
+        <div class="stat"><b class="count" data-count="4.9" data-decimals="1">0</b><span>rating / 5</span></div>
+      </div>
+    </div>
+
+    <!-- 3D orb / floating cards -->
+    <div class="hero__visual" id="heroVisual">
+      <div class="orb" data-parallax="0.08">
+        <div class="orb__core"></div>
+        <div class="orb__ring orb__ring--1"></div>
+        <div class="orb__ring orb__ring--2"></div>
+        <div class="orb__ring orb__ring--3"></div>
+        <div class="orb__glow"></div>
+      </div>
+      <div class="float-card float-card--a" data-parallax="0.14">
+        <span class="float-card__icon">👑</span>
+        <div><b>Titan rank</b><small>Unlocked instantly</small></div>
+      </div>
+      <div class="float-card float-card--b" data-parallax="0.2">
+        <span class="float-card__icon">🎁</span>
+        <div><b>Mystery crate</b><small>x25 keys added</small></div>
+      </div>
+      <div class="float-card float-card--c" data-parallax="0.11">
+        <span class="float-card__icon">✅</span>
+        <div><b>Payment secured</b><small>Tebex verified</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__scroll" aria-hidden="true"><i></i><span>scroll</span></div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track" id="marqueeTrack"></div>
+</div>
+
+<!-- ============ FEATURES (BENTO) ============ -->
+<section class="section" id="features">
+  <div class="container">
+    <header class="section__head">
+      <span class="eyebrow reveal" data-reveal>Why PULSAR</span>
+      <h2 class="section__title reveal" data-reveal>Built for players who<br><span class="grad">hate waiting.</span></h2>
+    </header>
+
+    <div class="bento">
+      <article class="bento__cell bento__cell--wide spot reveal" data-reveal data-tilt>
+        <div class="bento__icon">⚡</div>
+        <h3>Instant automated delivery</h3>
+        <p>The second your payment clears, our plugin grants the package in-game. Average delivery time this month: <b class="mono">9.2 seconds</b>.</p>
+        <div class="delivery-bar"><i></i><span class="mono">delivering…</span></div>
+      </article>
+
+      <article class="bento__cell spot reveal" data-reveal data-tilt>
+        <div class="bento__icon">🔒</div>
+        <h3>Tebex secured</h3>
+        <p>Card, PayPal, Apple Pay, iDEAL and 40+ local methods. We never touch your payment data.</p>
+        <div class="pay-row">
+          <span>VISA</span><span>MC</span><span>PayPal</span><span>Pay</span>
+        </div>
+      </article>
+
+      <article class="bento__cell spot reveal" data-reveal data-tilt>
+        <div class="bento__icon">🎧</div>
+        <h3>Human support</h3>
+        <p>Real staff in Discord, median first reply <b class="mono">4 min</b>.</p>
+        <div class="avatars"><i>K</i><i>M</i><i>R</i><i>+6</i></div>
+      </article>
+
+      <article class="bento__cell spot reveal" data-reveal data-tilt>
+        <div class="bento__icon">📈</div>
+        <h3>Monthly goal</h3>
+        <p>Every purchase funds servers, events and new content.</p>
+        <div class="goal">
+          <div class="goal__ring">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" class="goal__track"/>
+              <circle cx="60" cy="60" r="52" class="goal__fill" id="goalFill"/>
+            </svg>
+            <b class="count" data-count="78" data-suffix="%">0</b>
+          </div>
+          <p class="goal__meta"><b class="mono">$3,120</b> of <span class="mono">$4,000</span></p>
+        </div>
+      </article>
+
+      <article class="bento__cell bento__cell--xwide spot reveal" data-reveal data-tilt>
+        <div class="bento__icon">🌍</div>
+        <h3>Global edge network</h3>
+        <p>Nodes in 6 regions keep ping low wherever you play.</p>
+        <ul class="region-list region-list--wide" id="regionList"></ul>
+        <div class="uptime">
+          <div class="uptime__bars" id="uptimeBars" aria-hidden="true"></div>
+          <div class="uptime__meta">
+            <span><b class="count" data-count="99.98" data-decimals="2" data-suffix="%">0</b> uptime · last 90 days</span>
+            <span class="mono">no unplanned downtime since Feb</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STORE ============ -->
+<section class="section section--store" id="store">
+  <div class="container">
+    <header class="section__head section__head--row">
+      <div>
+        <span class="eyebrow reveal" data-reveal>The store</span>
+        <h2 class="section__title reveal" data-reveal>Pick your <span class="grad">power-up</span></h2>
+      </div>
+      <div class="store__tools reveal" data-reveal>
+        <label class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="storeSearch" placeholder="Search packages…" aria-label="Search packages" />
+        </label>
+        <div class="sort">
+          <select id="storeSort" aria-label="Sort packages">
+            <option value="featured">Featured</option>
+            <option value="low">Price: low → high</option>
+            <option value="high">Price: high → low</option>
+            <option value="name">Name A → Z</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <div class="cats reveal" data-reveal id="cats"></div>
+
+    <div class="grid" id="productGrid"></div>
+    <p class="grid__empty" id="gridEmpty" hidden>No packages match that search. Try another keyword.</p>
+  </div>
+</section>
+
+<!-- ============ RANKS COMPARE ============ -->
+<section class="section" id="ranks">
+  <div class="container">
+    <header class="section__head">
+      <span class="eyebrow reveal" data-reveal>Ranks</span>
+      <h2 class="section__title reveal" data-reveal>Compare the <span class="grad">tiers</span></h2>
+      <p class="section__lead reveal" data-reveal>Every rank is permanent, stacks with events, and works across all PULSAR gamemodes.</p>
+    </header>
+
+    <div class="ranks" id="ranksWrap"></div>
+  </div>
+</section>
+
+<!-- ============ REVIEWS ============ -->
+<section class="section" id="reviews">
+  <div class="container">
+    <header class="section__head section__head--row">
+      <div>
+        <span class="eyebrow reveal" data-reveal>Reviews</span>
+        <h2 class="section__title reveal" data-reveal>What players <span class="grad">say</span></h2>
+      </div>
+      <div class="rating-badge reveal" data-reveal>
+        <b>4.9</b><span>★★★★★<br><small>2,417 verified reviews</small></span>
+      </div>
+    </header>
+  </div>
+  <div class="reviews-rail" id="reviewsRail">
+    <div class="reviews-rail__track" id="reviewsTrack"></div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="section" id="faq">
+  <div class="container container--narrow">
+    <header class="section__head">
+      <span class="eyebrow reveal" data-reveal>FAQ</span>
+      <h2 class="section__title reveal" data-reveal>Questions, <span class="grad">answered</span></h2>
+    </header>
+    <div class="faq" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="cta">
+  <div class="container">
+    <div class="cta__box spot reveal" data-reveal>
+      <h2>Ready to stand out<br>on the server?</h2>
+      <p>Join 40,000+ players who upgraded their experience. Instant delivery, 24/7 support, refund guarantee within 24h.</p>
+      <div class="cta__actions">
+        <a href="#store" class="btn btn--primary magnetic" data-cursor="hover"><span>Open the store</span></a>
+        <a href="#faq" class="btn btn--ghost magnetic" data-cursor="hover"><span>Read the FAQ</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <a href="#top" class="logo">
+        <span class="logo__glyph"><svg viewBox="0 0 32 32"><path d="M17.6 2 6 18.2h7.4L12.2 30 26 13.4h-7.8z"/></svg></span>
+        <span class="logo__text">PULSAR<em>.store</em></span>
+      </a>
+      <p>The official webstore of the PULSAR network. Not affiliated with Mojang, Rockstar Games or Take-Two Interactive.</p>
+      <div class="socials">
+        <a href="#" aria-label="Discord" data-cursor="hover"><svg viewBox="0 0 24 24" class="filled"><path d="M19.3 5.6A16.7 16.7 0 0 0 15.1 4.3l-.2.4c-.6.1-1.2.3-1.8.5a11.6 11.6 0 0 0-2.2 0c-.6-.2-1.2-.4-1.8-.5l-.2-.4a16.7 16.7 0 0 0-4.2 1.3C2.3 9.3 1.6 12.9 2 16.4a16.8 16.8 0 0 0 5 2.5l1-1.7c-.6-.2-1.1-.5-1.6-.8l.4-.3a12 12 0 0 0 10.4 0l.4.3c-.5.3-1 .6-1.6.8l1 1.7a16.8 16.8 0 0 0 5-2.5c.5-4-.7-7.6-2.7-10.8ZM9 14.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></a>
+        <a href="#" aria-label="X" data-cursor="hover"><svg viewBox="0 0 24 24" class="filled"><path d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.2l-4.9-6.4L5.1 21H2l7.3-8.3L2.3 3h6.3l4.4 5.8L17.5 3Zm-1.1 16.1h1.7L7.7 4.8H5.9l10.5 14.3Z"/></svg></a>
+        <a href="#" aria-label="YouTube" data-cursor="hover"><svg viewBox="0 0 24 24" class="filled"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.1V8.9l5.2 3.1-5.2 3.1Z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer__col">
+      <h4>Store</h4>
+      <a href="#store">All packages</a><a href="#ranks">Ranks</a><a href="#store">Crates</a><a href="#store">Coins</a>
+    </div>
+    <div class="footer__col">
+      <h4>Support</h4>
+      <a href="#faq">FAQ</a><a href="#">Discord</a><a href="#">Contact</a><a href="#">Order lookup</a>
+    </div>
+    <div class="footer__col">
+      <h4>Legal</h4>
+      <a href="#">Terms of service</a><a href="#">Privacy policy</a><a href="#">Refund policy</a>
+    </div>
+  </div>
+  <div class="container footer__bottom">
+    <span>© <span id="year">2026</span> PULSAR Network. All rights reserved.</span>
+    <span class="footer__tebex">Payments processed securely by <b>Tebex</b></span>
+  </div>
+</footer>
+
+<!-- ============ CART DRAWER ============ -->
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Cart" aria-hidden="true">
+  <header class="drawer__head">
+    <h3>Your cart <span class="drawer__badge" id="drawerCount">0</span></h3>
+    <button class="icon-btn" id="cartClose" aria-label="Close cart">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+
+  <div class="drawer__body" id="cartBody">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="cart-empty__orb">🛒</div>
+      <p>Your cart is empty.</p>
+      <button class="btn btn--ghost btn--sm" id="cartEmptyCta">Browse packages</button>
+    </div>
+    <ul class="cart-list" id="cartList"></ul>
+  </div>
+
+  <footer class="drawer__foot">
+    <label class="promo">
+      <input type="text" id="promoInput" placeholder="Promo code (try PULSAR10)" aria-label="Promo code" />
+      <button class="btn btn--ghost btn--sm" id="promoApply">Apply</button>
+    </label>
+    <div class="totals">
+      <div class="totals__row"><span>Subtotal</span><b id="sumSubtotal">$0.00</b></div>
+      <div class="totals__row totals__row--discount" id="rowDiscount" hidden><span>Discount</span><b id="sumDiscount">-$0.00</b></div>
+      <div class="totals__row totals__row--total"><span>Total</span><b id="sumTotal">$0.00</b></div>
+    </div>
+    <button class="btn btn--primary btn--block" id="checkoutBtn" disabled>
+      <span>Checkout securely</span>
+      <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+    </button>
+    <p class="drawer__note">You'll be redirected to Tebex to complete payment.</p>
+  </footer>
+</aside>
+
+<!-- ============ QUICK VIEW MODAL ============ -->
+<div class="modal" id="quickView" aria-hidden="true">
+  <div class="modal__backdrop" data-close-modal></div>
+  <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+    <button class="icon-btn modal__close" data-close-modal aria-label="Close">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="modal__grid">
+      <div class="modal__art" id="qvArt"><span id="qvEmoji">👑</span></div>
+      <div class="modal__info">
+        <span class="badge" id="qvBadge">Rank</span>
+        <h3 id="qvTitle">Package</h3>
+        <p id="qvDesc"></p>
+        <ul class="perk-list" id="qvPerks"></ul>
+        <div class="modal__buy">
+          <div class="price"><b id="qvPrice">$0.00</b><s id="qvWas"></s></div>
+          <button class="btn btn--primary" id="qvAdd"><span>Add to cart</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SEARCH OVERLAY ============ -->
+<div class="search-overlay" id="searchOverlay" aria-hidden="true">
+  <div class="search-overlay__inner">
+    <label class="search search--big">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="overlaySearch" placeholder="Search ranks, crates, coins…" aria-label="Search" />
+      <button class="icon-btn" id="searchClose" aria-label="Close search"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </label>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+<script src="js/store.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

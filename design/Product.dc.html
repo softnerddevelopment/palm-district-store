@@ -1,0 +1,647 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #0A0A0A; }
+    a { color: #A56BFF; text-decoration: none; }
+    a:hover { color: #C6A6FF; }
+    /* ── MOTION SYSTEM ─────────────────────────────────────────────
+       Ambient loops always run. Scroll-driven reveals only attach where
+       the browser supports view() timelines — the default state is fully
+       visible, so nothing ever hides if it does not.                */
+    @keyframes railX   { to { transform: translateX(-50%); } }
+    @keyframes railY   { to { transform: translateY(-50%); } }
+    @keyframes floaty  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes aura    { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .85; }
+                         50%      { transform: translate(3%, -4%) scale(1.08); opacity: 1; } }
+    @keyframes sweep   { 0% { transform: translateX(-140%) skewX(-18deg); }
+                         60%, 100% { transform: translateX(320%) skewX(-18deg); } }
+    @keyframes softPulse { 0%, 100% { opacity: 1; transform: scale(1); }
+                           50%      { opacity: .45; transform: scale(.86); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+
+    .rail   { display: flex; width: max-content; animation: railX 56s linear infinite; }
+    .rail:hover { animation-play-state: paused !important; }
+    .rail--fast { animation-duration: 34s; }
+    .rail--pay  { animation-duration: 46s; }
+    .fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+
+    .vwrap { overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); }
+    .vcol { display: flex; flex-direction: column; animation: railY 46s linear infinite; }
+    .vcol--b { animation-duration: 38s; animation-direction: reverse; }
+    .vcol--c { animation-duration: 54s; }
+    .vwrap:hover .vcol { animation-play-state: paused !important; }
+
+    .float { animation: floaty 7s ease-in-out infinite; }
+    .float--b { animation-duration: 9s; animation-delay: -2.5s; }
+    .float--c { animation-duration: 8s; animation-delay: -4s; }
+    .aura  { animation: aura 14s ease-in-out infinite; }
+    .dot   { animation: softPulse 2.4s ease-in-out infinite; }
+
+    .shine { position: relative; overflow: hidden; }
+    .shine::after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 42px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+      animation: sweep 5.5s ease-in-out infinite; }
+
+    .lift { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1); }
+    .lift:hover { transform: translateY(-6px); box-shadow: 0 40px 80px -50px rgba(0,0,0,.95); }
+    .lift-img { transition: transform .7s cubic-bezier(.22,1,.36,1); }
+    .lift:hover .lift-img { transform: scale(1.045); }
+
+    @keyframes rvUp    { from { opacity: 0; transform: translateY(42px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvLeft  { from { opacity: 0; transform: translateX(-52px); }  to { opacity: 1; transform: none; } }
+    @keyframes rvRight { from { opacity: 0; transform: translateX(52px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvScale { from { opacity: 0; transform: scale(.93) translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes rvWipe  { from { opacity: 0; clip-path: inset(0 100% 0 0); }  to { opacity: 1; clip-path: inset(0 0 0 0); } }
+    @keyframes rvBlur  { from { opacity: 0; filter: blur(14px); transform: translateY(20px); }
+                         to   { opacity: 1; filter: blur(0);    transform: none; } }
+    @keyframes parUp   { from { transform: translateY(60px); } to { transform: translateY(-60px); } }
+    @keyframes parDown { from { transform: translateY(-34px); } to { transform: translateY(34px); } }
+    @keyframes growW   { from { width: 0; } }
+
+    @supports (animation-timeline: view()) {
+      .rv, .rv-l, .rv-r, .rv-s, .rv-w, .rv-b {
+        animation-timeline: view(); animation-fill-mode: both;
+        animation-timing-function: cubic-bezier(.22,1,.36,1);
+        animation-range: entry 6% cover 32%;
+      }
+      .rv   { animation-name: rvUp; }
+      .rv-l { animation-name: rvLeft; }
+      .rv-r { animation-name: rvRight; }
+      .rv-s { animation-name: rvScale; }
+      .rv-w { animation-name: rvWipe; }
+      .rv-b { animation-name: rvBlur; }
+      .d1 { animation-range: entry 9%  cover 35%; }
+      .d2 { animation-range: entry 12% cover 38%; }
+      .d3 { animation-range: entry 15% cover 41%; }
+      .d4 { animation-range: entry 18% cover 44%; }
+      .d5 { animation-range: entry 21% cover 47%; }
+      .par   { animation: parUp linear both;   animation-timeline: view(); animation-range: cover; }
+      .par-r { animation: parDown linear both; animation-timeline: view(); animation-range: cover; }
+      .bar   { animation: growW linear both;   animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    }
+  </style>
+</helmet>
+
+<div style="width: 1440px; background: #0A0A0A; color: #F4F2F7; font-family: Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased;">
+
+  <!-- NAVBAR -->
+  <header style="display: flex; align-items: center; gap: 40px; padding: 20px 80px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(150deg, #A56BFF, {{accent}} 45%, #3B0066); display: flex; align-items: center; justify-content: center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M5 3h6a9 9 0 0 1 0 18H5V3Z" fill="#0A0A0A"/><path d="M9 8.5c1.6 0 3 1.2 3 3.2 0 1.4-.8 2.4-2 2.9l1.4 2.4H9.2L8 14.9V8.5h1Z" fill="#A56BFF"/></svg>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 2px;">
+        <span style="font-size: 17px; font-weight: 600; letter-spacing: .18em;">DINO</span>
+        <span style="font-size: 10px; font-weight: 500; letter-spacing: .24em; color: #8B8598;">BUILT DIFFERENT.</span>
+      </div>
+    </div>
+    <nav style="display: flex; align-items: center; gap: 28px; font-size: 14px; color: #9C96A8;">
+      <span style="color: #F4F2F7; font-weight: 500;">Scripts</span>
+      <span>Categories</span><span>Bundles</span><span>Docs</span><span>Changelog</span><span>Support</span>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+      <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: #141416; font-size: 13.5px; color: #C6C1D0;">USD
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8B8598" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
+      <div style="position: relative; width: 44px; height: 44px; border-radius: 12px; background: #141416; display: flex; align-items: center; justify-content: center;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C6C1D0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2.2 10.2A2 2 0 0 0 10.2 17h7.5a2 2 0 0 0 2-1.6L21 8H6.4"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+        <span style="position: absolute; top: -5px; right: -5px; min-width: 19px; height: 19px; border-radius: 20px; background: {{accent}}; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center;">2</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 9px; height: 44px; padding: 4px 14px 4px 4px; border-radius: 12px; background: #17151C;">
+        <span style="width: 36px; height: 36px; border-radius: 9px; background: linear-gradient(140deg, #A56BFF, #5A18C7); color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center;">K</span>
+        <div style="display: flex; flex-direction: column;">
+          <span style="font-size: 13px; font-weight: 500;">kaelen_</span>
+          <span style="font-size: 10.5px; color: #8B8598;">CFX linked</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div style="display: flex; align-items: center; gap: 10px; padding: 22px 80px 0; font-size: 13px; color: #8B8598;">
+    <span>Store</span><span style="color: #38333F;">/</span>
+    <span>Core systems</span><span style="color: #38333F;">/</span>
+    <span style="color: #B4AEC2;">DINO Inventory</span>
+  </div>
+
+  <!-- MEDIA + BUY -->
+  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 56px; padding: 26px 80px 84px; align-items: start;">
+
+    <!-- gallery -->
+    <div class="rv-l" style="display: flex; flex-direction: column; gap: 14px;">
+      <div style="position: relative; border-radius: 22px; overflow: hidden; height: 420px; background: #101014;">
+        <img src="ui-inventory.jpg" alt="The DINO inventory grid with weighted slots and a detail panel" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        <span style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 12px; background: rgba(10,10,10,.62); display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F4F2F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+        </span>
+        <span style="position: absolute; right: 16px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 12px; background: rgba(10,10,10,.62); display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#F4F2F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
+        <span style="position: absolute; right: 16px; top: 16px; width: 38px; height: 38px; border-radius: 11px; background: rgba(10,10,10,.62); display: flex; align-items: center; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4F2F7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </span>
+        <span style="position: absolute; left: 16px; bottom: 16px; background: rgba(10,10,10,.66); color: #E6E2EE; font-size: 12px; padding: 6px 12px; border-radius: 20px;">1 / 5</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;">
+        <div style="position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: #131316;">
+          <img src="ui-inventory.jpg" alt="Inventory grid, main view" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+        <div style="position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: #131316; opacity: .5;">
+          <img src="ui-phone.jpg" alt="Inventory on the in-game phone" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+        <div style="position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: #131316; opacity: .5;">
+          <img src="ui-garage.jpg" alt="Trunk and glovebox storage" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+        <div style="position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: #131316; opacity: .5;">
+          <img src="ui-hud.jpg" alt="Hotbar and weight indicator on the HUD" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+          <span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(10,10,10,.5);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF" stroke="none"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
+          </span>
+        </div>
+        <div style="position: relative; height: 82px; border-radius: 14px; overflow: hidden; background: #131316; opacity: .5;">
+          <img src="ui-banking.jpg" alt="Shop stash interface" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+        </div>
+      </div>
+
+      <!-- escrow explainer -->
+      <div class="rv d3" style="background: #131316; border-radius: 18px; padding: 22px 24px; display: flex; gap: 16px; align-items: flex-start; margin-top: 6px;">
+        <span style="width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; background: #1C1826; display: flex; align-items: center; justify-content: center;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A56BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 5 6.4v5.2c0 4.3 3 7.6 7 9 4-1.4 7-4.7 7-9V6.4L12 3.5Z"/><path d="m9.2 12 2 2 3.6-3.8"/></svg>
+        </span>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <span style="font-size: 15px; font-weight: 500;">Protected by Cfx.re escrow</span>
+          <p style="margin: 0; font-size: 13.5px; line-height: 1.7; color: #8B8598;">
+            The core files are locked against resale. The config, locales, UI theme and
+            every export and event are left open — read exactly what is editable before
+            you buy.
+          </p>
+          <span style="font-size: 13px; color: #A56BFF; margin-top: 2px;">What escrow does and does not lock →</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- buy panel -->
+    <div class="rv-r d1" style="display: flex; flex-direction: column; gap: 22px;">
+      <div style="display: flex; gap: 8px;">
+        <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">ESCROW</span>
+        <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">BEST SELLER</span>
+        <span style="background: #1D1A25; color: #C6C1D0; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">v3.4.1</span>
+      </div>
+
+      <h1 style="margin: 0; font-size: 46px; font-weight: 600; letter-spacing: -.035em; line-height: 1.05;">DINO Inventory</h1>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 7px;">
+        <sc-for list="{{tags}}" as="t" hint-placeholder-count="6">
+          <span style="background: #1B1823; color: #B4AEC2; font-size: 12.5px; padding: 5px 11px; border-radius: 7px;">{{t.label}}</span>
+        </sc-for>
+      </div>
+
+      <p style="margin: 0; font-size: 15.5px; line-height: 1.7; color: #9C96A8; max-width: 560px;">
+        A grid inventory with drag and drop, real weight and durability, hotbar
+        binding, shops, stashes, trunks and gloveboxes — one resource that idles at
+        0.01ms on a full server.
+      </p>
+
+      <!-- price block -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div style="display: flex; align-items: baseline; gap: 14px;">
+          <span style="font-size: 15px; color: #8B8598; text-decoration: line-through;">$49.99</span>
+          <span style="font-size: 44px; font-weight: 600; letter-spacing: -.035em;">{{price}}</span>
+          <span style="background: #1F1A2B; color: #C6A6FF; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px;">−30%</span>
+        </div>
+        <span style="font-size: 12.5px; color: #8B8598;">Price excludes your country fee, added at checkout · sale ends in 2 days 14 hours</span>
+      </div>
+
+      <!-- framework picker -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <span style="font-size: 12.5px; color: #7E7889; letter-spacing: .04em;">Framework</span>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px;">
+          <sc-for list="{{frameworks}}" as="f" hint-placeholder-count="4">
+            <div style="height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 13.5px; font-weight: 500; background: {{f.bg}}; color: {{f.fg}};" onClick="{{f.pick}}">{{f.label}}</div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- licence picker -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <span style="font-size: 12.5px; color: #7E7889; letter-spacing: .04em;">Licence</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px;">
+          <sc-for list="{{licences}}" as="l" hint-placeholder-count="3">
+            <div style="border-radius: 13px; padding: 15px 16px; display: flex; flex-direction: column; gap: 4px; background: {{l.bg}};" onClick="{{l.pick}}">
+              <span style="font-size: 14px; font-weight: 500; color: {{l.fg}};">{{l.label}}</span>
+              <span style="font-size: 12.5px; color: {{l.dim}};">{{l.note}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <!-- links -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <span style="font-size: 12.5px; color: #7E7889; letter-spacing: .04em;">Links</span>
+        <div style="display: flex; gap: 9px; flex-wrap: wrap;">
+          <span style="height: 42px; padding: 0 16px; border-radius: 11px; background: #141416; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center; gap: 9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C96A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="4"/><path d="m11 10 4 2-4 2z"/></svg>YouTube
+          </span>
+          <span style="height: 42px; padding: 0 16px; border-radius: 11px; background: #141416; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center; gap: 9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C96A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>CFX forum
+          </span>
+          <span style="height: 42px; padding: 0 16px; border-radius: 11px; background: #141416; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center; gap: 9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C96A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5V5.5Z"/></svg>GitBook
+          </span>
+          <span style="height: 42px; padding: 0 16px; border-radius: 11px; background: #141416; color: #C6C1D0; font-size: 13.5px; display: flex; align-items: center; gap: 9px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9C96A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v4l3 2"/></svg>Live preview
+          </span>
+        </div>
+      </div>
+
+      <!-- accepted payments -->
+      <div style="display: flex; flex-direction: column; gap: 11px;">
+        <span style="font-size: 12.5px; color: #7E7889; letter-spacing: .04em;">Accepted payments</span>
+        <div style="display: flex; gap: 7px; flex-wrap: wrap; align-items: center;">
+          <sc-for list="{{payMethods}}" as="m" hint-placeholder-count="7">
+            <span style="height: 32px; padding: 0 12px; border-radius: 8px; background: #17151C; color: #B4AEC2; font-size: 11.5px; font-weight: 500; display: flex; align-items: center;">{{m.label}}</span>
+          </sc-for>
+          <span style="height: 32px; padding: 0 12px; border-radius: 8px; background: #1B1823; color: #C6A6FF; font-size: 11.5px; font-weight: 600; display: flex; align-items: center;">+50</span>
+        </div>
+      </div>
+
+      <div style="height: 1px; background: #17151C; margin: 4px 0;"></div>
+
+      <!-- buy row -->
+      <div style="display: flex; gap: 11px; align-items: center;">
+        <div class="lift" style="flex-grow: 1; height: 58px; border-radius: 14px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 15.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h2l2.2 10.2A2 2 0 0 0 10.2 17h7.5a2 2 0 0 0 2-1.6L21 8H6.4"/><circle cx="10" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg>
+          Add to cart — {{price}}
+        </div>
+        <div style="width: 58px; height: 58px; border-radius: 14px; background: #141416; display: flex; align-items: center; justify-content: center;" title="Gift this package">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6C1D0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v8.5A1.5 1.5 0 0 1 18.5 21h-13A1.5 1.5 0 0 1 4 19.5V11Z"/><path d="M3 7.5h18V11H3zM12 7.5V21"/><path d="M12 7.5S10.8 3 8.6 3a2.2 2.2 0 0 0 0 4.5H12Zm0 0S13.2 3 15.4 3a2.2 2.2 0 0 1 0 4.5H12Z"/></svg>
+        </div>
+        <div style="width: 58px; height: 58px; border-radius: 14px; background: #141416; display: flex; align-items: center; justify-content: center;" title="Add to wishlist">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6C1D0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7-.2c0 4.8-7 12.2-7 12.2Z"/></svg>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+        <sc-for list="{{assurances}}" as="x" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 9px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+            <span style="font-size: 13px; color: #8B8598;">{{x.label}}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="background: #131316; border-radius: 16px; padding: 18px 20px; display: flex; align-items: center; gap: 16px;">
+        <span style="font-size: 13.5px; color: #B4AEC2;">Have a different question?</span>
+        <span style="margin-left: auto; height: 40px; padding: 0 18px; border-radius: 11px; background: #1B1823; color: #E6E2EE; font-size: 13.5px; font-weight: 500; display: flex; align-items: center; gap: 9px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C6C1D0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5A15 15 0 0 1 12 6a15 15 0 0 1 3.5.5M7 18s1.4 1.2 5 1.2S17 18 17 18M6.6 6.9C4.9 9.7 4.4 13.4 5 17c1.4.9 2.7 1.3 2.7 1.3M17.4 6.9c1.7 2.8 2.2 6.5 1.6 10.1-1.4.9-2.7 1.3-2.7 1.3"/><circle cx="9.2" cy="12.4" r="1.1"/><circle cx="14.8" cy="12.4" r="1.1"/></svg>
+          Ask in Discord
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAIL TABS -->
+  <section style="background: #0D0D10; padding: 76px 80px 88px;">
+    <div class="rv" style="display: flex; gap: 10px; margin-bottom: 40px; flex-wrap: wrap;">
+      <sc-for list="{{dtabs}}" as="d" hint-placeholder-count="5">
+        <div style="height: 46px; padding: 0 22px; border-radius: 13px; display: flex; align-items: center; font-size: 14px; font-weight: 500; background: {{d.bg}}; color: {{d.fg}};" onClick="{{d.pick}}">{{d.label}}</div>
+      </sc-for>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: start;">
+      <div class="rv-l d1" style="display: flex; flex-direction: column; gap: 20px;">
+        <h3 style="margin: 0; font-size: 27px; font-weight: 600; letter-spacing: -.03em;">{{detailTitle}}</h3>
+        <p style="margin: 0; font-size: 15px; line-height: 1.85; color: #8B8598; max-width: 640px; white-space: pre-line;">{{detailBody}}</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 8px;">
+          <sc-for list="{{bullets}}" as="p" hint-placeholder-count="8">
+            <div style="background: #131316; border-radius: 13px; padding: 15px 17px; display: flex; align-items: center; gap: 12px;">
+              <span style="width: 7px; height: 7px; border-radius: 2px; background: linear-gradient(140deg, #A56BFF, #5A18C7); flex: 0 0 7px;"></span>
+              <span style="font-size: 13.5px; color: #C6C1D0;">{{p.label}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div class="rv-r d2" style="display: flex; flex-direction: column; gap: 14px;">
+        <div style="background: #131316; border-radius: 18px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px;">
+          <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">SCRIPT DETAILS</span>
+          <sc-for list="{{specs}}" as="s" hint-placeholder-count="7">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px;">
+              <span style="font-size: 13.5px; color: #8B8598;">{{s.k}}</span>
+              <span style="font-size: 13.5px; font-weight: 500; color: #E6E2EE;">{{s.v}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background: #131316; border-radius: 18px; padding: 24px 26px; display: flex; flex-direction: column; gap: 14px;">
+          <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">DEPENDENCIES</span>
+          <sc-for list="{{deps}}" as="d" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 11px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7DDBA3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4.2 4.2L19 7.4"/></svg>
+              <span style="font-size: 13.5px; color: #C6C1D0;">{{d.label}}</span>
+              <span style="margin-left: auto; font-size: 12.5px; color: #8B8598;">{{d.note}}</span>
+            </div>
+          </sc-for>
+        </div>
+
+        <div style="background: #131316; border-radius: 18px; padding: 24px 26px; display: flex; flex-direction: column; gap: 12px;">
+          <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">RATING</span>
+          <div style="display: flex; align-items: baseline; gap: 12px;">
+            <span style="font-size: 34px; font-weight: 600; letter-spacing: -.03em;">4.9</span>
+            <span style="font-size: 13px; color: #C6A6FF; letter-spacing: .16em;">★★★★★</span>
+            <span style="font-size: 13px; color: #8B8598;">412 reviews</span>
+          </div>
+          <sc-for list="{{ratingBars}}" as="r" hint-placeholder-count="5">
+            <div style="display: flex; align-items: center; gap: 11px;">
+              <span style="font-size: 12.5px; color: #8B8598; width: 16px;">{{r.star}}</span>
+              <div style="flex-grow: 1; height: 6px; border-radius: 6px; background: #1D1A25; overflow: hidden;">
+                <div style="height: 100%; width: {{r.pct}}; border-radius: 6px; background: {{r.bar}};"></div>
+              </div>
+              <span style="font-size: 12px; color: #8B8598; width: 34px; text-align: right;">{{r.n}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUNDLE UPSELL -->
+  <section style="padding: 84px 80px 0;">
+    <div class="rv-s" style="background: #131316; border-radius: 22px; padding: 34px 36px; display: flex; align-items: center; gap: 34px;">
+      <div style="display: flex; flex-direction: column; gap: 8px; max-width: 460px;">
+        <span style="font-size: 11.5px; letter-spacing: .24em; color: #7E7889;">SAVE MORE</span>
+        <h3 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -.03em;">Buy it inside the Starter Server bundle</h3>
+        <p style="margin: 0; font-size: 14px; line-height: 1.7; color: #8B8598;">
+          Inventory, Phone, Banking, HUD and Garage together — $89.99 instead of
+          $136.95, and every one of them updates free for life.
+        </p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-left: auto;">
+        <sc-for list="{{bundleItems}}" as="b" hint-placeholder-count="5">
+          <div style="width: 74px; height: 74px; border-radius: 14px; background: #1B1823; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #B4AEC2; text-align: center; padding: 8px;">{{b.label}}</div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 12px;">
+        <div style="display: flex; align-items: baseline; gap: 10px;">
+          <span style="font-size: 28px; font-weight: 600; letter-spacing: -.03em;">$89.99</span>
+          <span style="font-size: 14px; color: #8B8598; text-decoration: line-through;">$136.95</span>
+        </div>
+        <div style="height: 48px; padding: 0 24px; border-radius: 13px; background: #F4F2F7; color: #0A0A0A; font-size: 14px; font-weight: 600; display: flex; align-items: center;">View the bundle</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RELATED (auto-scroll) -->
+  <section style="padding: 84px 0 96px;">
+    <div class="rv" style="display: flex; align-items: flex-end; justify-content: space-between; padding: 0 80px; margin-bottom: 30px;">
+      <h2 style="margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -.035em;">Bought together with Inventory</h2>
+      <span style="font-size: 13px; color: #8B8598;">Hover to hold the rail</span>
+    </div>
+    <div class="fade" style="overflow: hidden; padding-left: 80px;">
+      <div class="rail" style="gap: 18px; animation-play-state: {{motion}};">
+
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-phone.jpg" alt="In-game phone interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO Phone</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · qbox, esx</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$44.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-garage.jpg" alt="Garage interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">Garage System</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · impound, esx</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$26.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-hud.jpg" alt="HUD interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO HUD</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · gauges, themes</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$14.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-banking.jpg" alt="Banking interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO Banking</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · qbcore, atm</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$24.99</span>
+          </div>
+        </div>
+
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-phone.jpg" alt="In-game phone interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO Phone</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · qbox, esx</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$44.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-garage.jpg" alt="Garage interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">Garage System</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · impound, esx</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$26.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-hud.jpg" alt="HUD interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO HUD</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · gauges, themes</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$14.99</span>
+          </div>
+        </div>
+        <div class="lift" style="width: 300px; background: #131316; border-radius: 18px; overflow: hidden;">
+          <div style="height: 164px;"><img src="ui-banking.jpg" alt="Banking interface" style="width: 100%; height: 100%; object-fit: cover; display: block;"></div>
+          <div style="padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+            <span style="font-size: 16px; font-weight: 600;">DINO Banking</span>
+            <span style="font-size: 12.5px; color: #8B8598;">Escrow · qbcore, atm</span>
+            <span style="font-size: 18px; font-weight: 600; margin-top: 2px;">$24.99</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer style="background: #0D0D10; padding: 44px 80px; display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: #7E7889;">
+    <span>© 2026 DINO Studio. All rights reserved.</span>
+    <span>support@dino.store</span>
+    <span>Powered by Tebex</span>
+  </footer>
+
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{
+  "accent": {"editor": "color", "default": "#7B2CFF", "options": ["#7B2CFF", "#A56BFF", "#5A18C7", "#3B0066"], "section": "Brand"},
+  "autoScroll": {"editor": "boolean", "default": true, "section": "Motion"}
+}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { framework: 'qbcore', licence: 'single', detail: 'features' };
+  }
+
+  renderVals() {
+    const accent = this.props.accent ?? '#7B2CFF';
+    const pick = (on) => ({
+      bg: on ? '#221D2E' : '#141416',
+      fg: on ? '#F4F2F7' : '#9C96A8',
+      dim: on ? '#A79FB6' : '#8B8598'
+    });
+
+    const FRAMEWORKS = [
+      { id: 'esx', label: 'ESX' }, { id: 'qbcore', label: 'QBCore' },
+      { id: 'qbox', label: 'QBox' }, { id: 'standalone', label: 'Standalone' }
+    ];
+    const LICENCES = [
+      { id: 'single', label: 'Single server', note: 'One CFX key' },
+      { id: 'multi',  label: 'Two servers',   note: '+$19.99' },
+      { id: 'gift',   label: 'Gift it',       note: 'Their CFX key' }
+    ];
+    const DTABS = [
+      { id: 'features',  label: 'Features' },
+      { id: 'install',   label: 'Requirements' },
+      { id: 'changelog', label: 'Changelog' },
+      { id: 'escrow',    label: 'What escrow locks' },
+      { id: 'refunds',   label: 'Refunds' }
+    ];
+
+    const DETAIL = {
+      features: {
+        title: 'Everything in the box',
+        body: 'A full grid inventory built for busy servers. Items carry weight, durability and metadata; containers, trunks, gloveboxes and shop stashes all use the same UI, so your players learn it once.\n\nThe whole interface is one NUI bundle with a themeable stylesheet, so re-skinning it to your server colours is a config change rather than a fork.',
+        bullets: [
+          { label: 'Drag, drop, split and stack' }, { label: 'Weight, durability and metadata' },
+          { label: 'Hotbar with keybinds' },        { label: 'Shops, stashes and vending' },
+          { label: 'Trunk and glovebox storage' },  { label: 'Crafting bench compatible' },
+          { label: 'Full item image pipeline' },    { label: 'Themeable NUI stylesheet' }
+        ]
+      },
+      install: {
+        title: 'Before you install',
+        body: 'Drop the resource in, add one line to your server.cfg and run the SQL file. The GitBook page has a step-by-step for each framework, including migrating from ox_inventory or qb-inventory with your existing item table intact.\n\nArtifact 6683 or newer is required because the script uses the newer NUI callback API.',
+        bullets: [
+          { label: 'Server artifact 6683+' }, { label: 'oxmysql 2.7 or newer' },
+          { label: 'ESX 1.9+ / QBCore / QBox' }, { label: 'One SQL migration file' },
+          { label: 'Migration script included' }, { label: 'No other paid dependency' },
+          { label: 'Works with ox_lib if present' }, { label: 'Under 30 minutes to install' }
+        ]
+      },
+      changelog: {
+        title: 'Changelog · v3.4.1',
+        body: '3.4.1 — Fixed a race condition when two players opened the same stash on the same frame. Shop stashes now respect per-item stock limits.\n\n3.4.0 — Grid rework: items keep their slot when a container resizes, durability shows on the item tile, and the hotbar can be bound per player. Idle usage down from 0.02ms to 0.01ms.',
+        bullets: [
+          { label: '3.4.1 · 2 days ago' }, { label: '3.4.0 · 3 weeks ago' },
+          { label: '3.3.2 · 2 months ago' }, { label: '3.3.0 · 3 months ago' },
+          { label: 'Free for existing owners' }, { label: 'Semantic versioning' },
+          { label: 'Breaking changes flagged' }, { label: 'Full history on GitBook' }
+        ]
+      },
+      escrow: {
+        title: 'What escrow locks, and what it does not',
+        body: 'The script ships through the Cfx.re escrow system. That protects the compiled logic from being copied or resold — it does not stop you configuring or theming it.\n\nIf something you need is locked, ask us. We have opened up files on request before and the change ships to everyone in the next version.',
+        bullets: [
+          { label: 'Open · config.lua' }, { label: 'Open · every locale file' },
+          { label: 'Open · the NUI stylesheet' }, { label: 'Open · all exports and events' },
+          { label: 'Open · item definitions' }, { label: 'Locked · the server core' },
+          { label: 'Locked · the licence check' }, { label: 'Ask us about anything else' }
+        ]
+      },
+      refunds: {
+        title: 'The refund policy in plain words',
+        body: 'If the script does not work on a supported framework and we cannot fix it for you, you get your money back within 24 hours of purchase. Open a ticket with your transaction ID.\n\nChargebacks blacklist the CFX key across every DINO resource, so please talk to us first — we would rather fix it.',
+        bullets: [
+          { label: '24-hour refund window' }, { label: 'Transaction ID is all we need' },
+          { label: 'Same-day resolution' }, { label: 'Refunded to the original method' },
+          { label: 'No restocking or admin fee' }, { label: 'Support tries a fix first' },
+          { label: 'Bundles refund as a whole' }, { label: 'Chargebacks blacklist the key' }
+        ]
+      }
+    };
+
+    const d = DETAIL[this.state.detail] || DETAIL.features;
+
+    return {
+      accent: accent,
+      motion: (this.props.autoScroll ?? true) ? 'running' : 'paused',
+      price: '$34.99',
+      tags: [
+        { label: 'esx' }, { label: 'qbcore' }, { label: 'qbox' },
+        { label: 'grid' }, { label: 'nui' }, { label: 'weight' }
+      ],
+      frameworks: FRAMEWORKS.map((f) => {
+        const st = pick(f.id === this.state.framework);
+        return { label: f.label, bg: st.bg, fg: st.fg, pick: () => this.setState({ framework: f.id }) };
+      }),
+      licences: LICENCES.map((l) => {
+        const st = pick(l.id === this.state.licence);
+        return { label: l.label, note: l.note, bg: st.bg, fg: st.fg, dim: st.dim, pick: () => this.setState({ licence: l.id }) };
+      }),
+      dtabs: DTABS.map((t) => ({
+        label: t.label,
+        bg: t.id === this.state.detail ? '#F4F2F7' : '#151518',
+        fg: t.id === this.state.detail ? '#0A0A0A' : '#9C96A8',
+        pick: () => this.setState({ detail: t.id })
+      })),
+      detailTitle: d.title,
+      detailBody: d.body,
+      bullets: d.bullets,
+      payMethods: [
+        { label: 'VISA' }, { label: 'Mastercard' }, { label: 'PayPal' }, { label: 'Apple Pay' },
+        { label: 'iDEAL' }, { label: 'Crypto' }, { label: 'Bank transfer' }
+      ],
+      assurances: [
+        { label: 'Delivered in seconds' },
+        { label: 'Free lifetime updates' },
+        { label: '24-hour refund window' }
+      ],
+      specs: [
+        { k: 'Version', v: '3.4.1' },
+        { k: 'Last updated', v: '2 days ago' },
+        { k: 'Idle usage', v: '0.01 ms' },
+        { k: 'Peak usage', v: '0.06 ms' },
+        { k: 'Frameworks', v: 'ESX · QBCore · QBox' },
+        { k: 'Protection', v: 'Cfx.re escrow' },
+        { k: 'Owners', v: '4,120' }
+      ],
+      deps: [
+        { label: 'oxmysql', note: '2.7+' },
+        { label: 'Server artifact', note: '6683+' },
+        { label: 'ox_lib', note: 'optional' },
+        { label: 'Paid dependencies', note: 'none' }
+      ],
+      ratingBars: [
+        { star: '5', pct: '92%', n: '379', bar: accent },
+        { star: '4', pct: '6%',  n: '25',  bar: '#5A18C7' },
+        { star: '3', pct: '1%',  n: '5',   bar: '#3B0066' },
+        { star: '2', pct: '1%',  n: '2',   bar: '#3B0066' },
+        { star: '1', pct: '0%',  n: '1',   bar: '#3B0066' }
+      ],
+      bundleItems: [
+        { label: 'Inventory' }, { label: 'Phone' }, { label: 'Banking' },
+        { label: 'HUD' }, { label: 'Garage' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

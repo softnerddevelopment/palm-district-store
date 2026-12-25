@@ -1,0 +1,264 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #0A0A0A; }
+    a { color: #A56BFF; text-decoration: none; }
+    a:hover { color: #C6A6FF; }
+    /* ── MOTION SYSTEM ─────────────────────────────────────────────
+       Ambient loops always run. Scroll-driven reveals only attach where
+       the browser supports view() timelines — the default state is fully
+       visible, so nothing ever hides if it does not.                */
+    @keyframes railX   { to { transform: translateX(-50%); } }
+    @keyframes railY   { to { transform: translateY(-50%); } }
+    @keyframes floaty  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes aura    { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .85; }
+                         50%      { transform: translate(3%, -4%) scale(1.08); opacity: 1; } }
+    @keyframes sweep   { 0% { transform: translateX(-140%) skewX(-18deg); }
+                         60%, 100% { transform: translateX(320%) skewX(-18deg); } }
+    @keyframes softPulse { 0%, 100% { opacity: 1; transform: scale(1); }
+                           50%      { opacity: .45; transform: scale(.86); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+
+    .rail   { display: flex; width: max-content; animation: railX 56s linear infinite; }
+    .rail:hover { animation-play-state: paused !important; }
+    .rail--fast { animation-duration: 34s; }
+    .rail--pay  { animation-duration: 46s; }
+    .fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+
+    .vwrap { overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); }
+    .vcol { display: flex; flex-direction: column; animation: railY 46s linear infinite; }
+    .vcol--b { animation-duration: 38s; animation-direction: reverse; }
+    .vcol--c { animation-duration: 54s; }
+    .vwrap:hover .vcol { animation-play-state: paused !important; }
+
+    .float { animation: floaty 7s ease-in-out infinite; }
+    .float--b { animation-duration: 9s; animation-delay: -2.5s; }
+    .float--c { animation-duration: 8s; animation-delay: -4s; }
+    .aura  { animation: aura 14s ease-in-out infinite; }
+    .dot   { animation: softPulse 2.4s ease-in-out infinite; }
+
+    .shine { position: relative; overflow: hidden; }
+    .shine::after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 42px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+      animation: sweep 5.5s ease-in-out infinite; }
+
+    .lift { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1); }
+    .lift:hover { transform: translateY(-6px); box-shadow: 0 40px 80px -50px rgba(0,0,0,.95); }
+    .lift-img { transition: transform .7s cubic-bezier(.22,1,.36,1); }
+    .lift:hover .lift-img { transform: scale(1.045); }
+
+    @keyframes rvUp    { from { opacity: 0; transform: translateY(42px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvLeft  { from { opacity: 0; transform: translateX(-52px); }  to { opacity: 1; transform: none; } }
+    @keyframes rvRight { from { opacity: 0; transform: translateX(52px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvScale { from { opacity: 0; transform: scale(.93) translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes rvWipe  { from { opacity: 0; clip-path: inset(0 100% 0 0); }  to { opacity: 1; clip-path: inset(0 0 0 0); } }
+    @keyframes rvBlur  { from { opacity: 0; filter: blur(14px); transform: translateY(20px); }
+                         to   { opacity: 1; filter: blur(0);    transform: none; } }
+    @keyframes parUp   { from { transform: translateY(60px); } to { transform: translateY(-60px); } }
+    @keyframes parDown { from { transform: translateY(-34px); } to { transform: translateY(34px); } }
+    @keyframes growW   { from { width: 0; } }
+
+    @supports (animation-timeline: view()) {
+      .rv, .rv-l, .rv-r, .rv-s, .rv-w, .rv-b {
+        animation-timeline: view(); animation-fill-mode: both;
+        animation-timing-function: cubic-bezier(.22,1,.36,1);
+        animation-range: entry 6% cover 32%;
+      }
+      .rv   { animation-name: rvUp; }
+      .rv-l { animation-name: rvLeft; }
+      .rv-r { animation-name: rvRight; }
+      .rv-s { animation-name: rvScale; }
+      .rv-w { animation-name: rvWipe; }
+      .rv-b { animation-name: rvBlur; }
+      .d1 { animation-range: entry 9%  cover 35%; }
+      .d2 { animation-range: entry 12% cover 38%; }
+      .d3 { animation-range: entry 15% cover 41%; }
+      .d4 { animation-range: entry 18% cover 44%; }
+      .d5 { animation-range: entry 21% cover 47%; }
+      .par   { animation: parUp linear both;   animation-timeline: view(); animation-range: cover; }
+      .par-r { animation: parDown linear both; animation-timeline: view(); animation-range: cover; }
+      .bar   { animation: growW linear both;   animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    }
+  </style>
+</helmet>
+
+<div style="width: 1400px; background: #0A0A0A; color: #F4F2F7; font-family: Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 60px 64px 72px; box-sizing: border-box; display: flex; flex-direction: column; gap: 56px;">
+
+  <div style="display: flex; flex-direction: column; gap: 12px;">
+    <span style="font-size: 11.5px; letter-spacing: .26em; color: #7E7889;">FOUNDATIONS</span>
+    <h2 style="margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -.035em;">DINO store system</h2>
+    <p style="margin: 0; font-size: 15px; line-height: 1.75; color: #8B8598; max-width: 760px;">
+      Taken straight from the brand sheet. Two rules run through everything on this
+      canvas: no element carries an outline, and no colour is pushed past the purple
+      scale below — separation comes from surface steps and long, soft shadows.
+    </p>
+  </div>
+
+  <!-- palette -->
+  <div class="rv" style="display: flex; flex-direction: column; gap: 20px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">COLOUR SCALE</span>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px;">
+      <sc-for list="{{scale}}" as="c" hint-placeholder-count="7">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="background: #131316; border-radius: 20px; padding: 8px;">
+            <div style="height: 96px; border-radius: 14px; background: {{c.hex}};"></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 2px;">
+            <span style="font-size: 12.5px; font-weight: 500;">{{c.name}}</span>
+            <span style="font-size: 12px; color: #8B8598; font-family: ui-monospace, monospace;">{{c.hex}}</span>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: -6px 0 0; font-size: 13px; line-height: 1.7; color: #8B8598; max-width: 780px;">
+      The first two steps carry the page and its cards. Aubergine and Deep never
+      appear as flat fills — they live inside the gradients, the artwork and the
+      washes behind each section.
+    </p>
+    <div style="height: 76px; border-radius: 18px; background: linear-gradient(90deg, #0A0A0A, {{accent}}); display: flex; align-items: center; justify-content: space-between; padding: 0 26px;">
+      <span style="font-size: 12.5px; color: #8B8598; font-family: ui-monospace, monospace;">#0A0A0A</span>
+      <span style="font-size: 12.5px; color: #EFE7FF;">Brand gradient — used on primary actions only</span>
+      <span style="font-size: 12.5px; color: #F0E9FF; font-family: ui-monospace, monospace;">#7B2CFF</span>
+    </div>
+  </div>
+
+  <!-- type + surfaces -->
+  <div class="rv d1" style="display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px;">
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">TYPE — POPPINS</span>
+      <div style="display: flex; flex-direction: column; gap: 18px;">
+        <div style="display: flex; align-items: baseline; gap: 20px;">
+          <span style="font-size: 56px; font-weight: 600; letter-spacing: -.035em; line-height: 1;">Built different.</span>
+        </div>
+        <span style="font-size: 12px; color: #7E7889;">Display · 56–68 / 600 / −3.5% tracking</span>
+        <span style="font-size: 34px; font-weight: 600; letter-spacing: -.035em;">Pick what you want to be.</span>
+        <span style="font-size: 12px; color: #7E7889;">Section · 34–46 / 600</span>
+        <span style="font-size: 16px; line-height: 1.7; color: #9C96A8; max-width: 520px;">
+          Body copy sits at fifteen to sixteen pixels with a 1.7 line height. Inside
+          cards and popups it steps down to thirteen and a half.
+        </span>
+        <span style="font-size: 12px; color: #7E7889;">Body · 15–16 / 400 / 1.7 · in cards 13.5</span>
+        <span style="font-size: 11.5px; letter-spacing: .26em; color: #7E7889;">EYEBROW · 11.5 / 500 / 26% TRACKING</span>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 20px;">
+      <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">SURFACES — NO OUTLINES</span>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <sc-for list="{{surfaces}}" as="s" hint-placeholder-count="4">
+          <div style="border-radius: 16px; padding: 20px 22px; background: {{s.hex}}; box-shadow: {{s.shadow}}; display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 14px; font-weight: 500;">{{s.name}}</span>
+            <span style="font-size: 12.5px; color: #8B8598; font-family: ui-monospace, monospace;">{{s.hex}}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">
+        Each step is a point or two lighter in luminance than the one under it. That
+        is the entire separation system — cards, drawers, popups and inputs use it,
+        and text sits on three neutrals: #F4F2F7, #B4AEC2 and #8B8598.
+      </p>
+    </div>
+  </div>
+
+
+  <!-- badges and tags -->
+  <div class="rv" style="display: flex; flex-direction: column; gap: 20px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">BADGES AND TAGS</span>
+    <p style="margin: -6px 0 0; font-size: 13px; line-height: 1.7; color: #8B8598; max-width: 820px;">
+      Tebex encodes both in the package name: <span style="font-family: ui-monospace, monospace; color: #C6C1D0;">[DINO Inventory] esx qbcore grid {ESCROW BEST SELLER}</span>.
+      Words in square brackets are the name, bare words are tags, words in braces are
+      top badges. Top badges are solid accent; tags are quiet chips.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+      <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">ESCROW</span>
+      <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">BEST SELLER</span>
+      <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">NEW</span>
+      <span style="background: {{accent}}; color: #FFFFFF; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">BUNDLE</span>
+      <span style="background: #1D1A25; color: #C6C1D0; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; padding: 6px 11px; border-radius: 7px;">COMING SOON</span>
+      <span style="width: 1px; height: 26px; background: #1D1A25;"></span>
+      <span style="background: #1B1823; color: #B4AEC2; font-size: 12px; padding: 5px 11px; border-radius: 7px;">esx</span>
+      <span style="background: #1B1823; color: #B4AEC2; font-size: 12px; padding: 5px 11px; border-radius: 7px;">qbcore</span>
+      <span style="background: #1B1823; color: #B4AEC2; font-size: 12px; padding: 5px 11px; border-radius: 7px;">qbox</span>
+      <span style="background: #1B1823; color: #B4AEC2; font-size: 12px; padding: 5px 11px; border-radius: 7px;">standalone</span>
+      <span style="width: 1px; height: 26px; background: #1D1A25;"></span>
+      <span style="background: #1F1A2B; color: #C6A6FF; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 7px;">−30%</span>
+      <span style="background: #1F1A2B; color: #C6A6FF; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 7px;">SEASON PRICE</span>
+    </div>
+  </div>
+
+  <!-- controls -->
+  <div class="rv" style="display: flex; flex-direction: column; gap: 20px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">CONTROLS</span>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px;">
+      <span style="height: 52px; padding: 0 28px; border-radius: 14px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center;">Primary</span>
+      <span style="height: 52px; padding: 0 26px; border-radius: 14px; background: #F4F2F7; color: #0A0A0A; font-size: 15px; font-weight: 600; display: flex; align-items: center;">Contrast</span>
+      <span style="height: 52px; padding: 0 26px; border-radius: 14px; background: #17151C; color: #E6E2EE; font-size: 15px; font-weight: 500; display: flex; align-items: center;">Quiet</span>
+      <span style="height: 52px; padding: 0 26px; border-radius: 14px; background: #131316; color: #7E7889; font-size: 15px; font-weight: 500; display: flex; align-items: center;">Disabled</span>
+      <span style="height: 46px; padding: 0 22px; border-radius: 13px; background: #221D2E; color: #F4F2F7; font-size: 14px; font-weight: 500; display: flex; align-items: center;">Tab · selected</span>
+      <span style="height: 46px; padding: 0 22px; border-radius: 13px; background: #151518; color: #9C96A8; font-size: 14px; display: flex; align-items: center;">Tab · rest</span>
+      <span style="background: #1B1823; color: #B4AEC2; font-size: 12.5px; padding: 8px 14px; border-radius: 22px;">Chip</span>
+      <span style="background: #1F1A2B; color: #C6A6FF; font-size: 12.5px; font-weight: 600; padding: 8px 14px; border-radius: 22px;">Accent chip</span>
+      <span style="width: 52px; height: 52px; border-radius: 14px; background: #141416; display: flex; align-items: center; justify-content: center;">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#9C96A8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7-.2c0 4.8-7 12.2-7 12.2Z"/></svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- rules -->
+  <div class="rv-s d2" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
+    <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
+      <div style="background: #131316; border-radius: 20px; padding: 26px 24px; display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 16px; font-weight: 600; letter-spacing: -.02em;">{{r.title}}</span>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">{{r.body}}</p>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{
+  "accent": {"editor": "color", "default": "#7B2CFF", "options": ["#7B2CFF", "#A56BFF", "#5A18C7", "#3B0066"], "section": "Brand"}
+}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      accent: this.props.accent ?? '#7B2CFF',
+      scale: [
+        { name: 'Onyx black', hex: '#0A0A0A' },
+        { name: 'Ink',        hex: '#141414' },
+        { name: 'Aubergine',  hex: '#1F0D33' },
+        { name: 'Deep',       hex: '#3B0066' },
+        { name: 'Royal',      hex: '#5A18C7' },
+        { name: 'Dino purple',hex: '#7B2CFF' },
+        { name: 'Lilac',      hex: '#A56BFF' }
+      ],
+      surfaces: [
+        { name: 'Page',            hex: '#0A0A0A', shadow: 'none' },
+        { name: 'Section, offset', hex: '#0D0D10', shadow: 'none' },
+        { name: 'Card',            hex: '#131316', shadow: '0 34px 70px -46px rgba(0,0,0,.95)' },
+        { name: 'Raised, input',   hex: '#191920', shadow: 'none' }
+      ],
+      rules: [
+        { title: 'No outlines', body: 'Nothing on this canvas uses a border. Cards, inputs, tabs and popups are separated by a lighter surface and, where they float, a long shadow with a heavy negative spread.' },
+        { title: 'Purple, plus two signals', body: 'Everything comes from the seven-step scale. The only exceptions are two muted status colours: #7DDBA3 for success and online, #E08AA6 for an error. No glow rims, no saturated halos — purple appears as fill, never as light thrown onto its neighbours.' },
+        { title: 'Motion has one job', body: 'Rails drift at a constant speed and pause on hover; cards lift six pixels. Nothing pulses, blinks or bounces. The tweak panel can stop every rail at once.' },
+        { title: 'One accent, four states', body: 'Solid accent means a top badge or the primary action. A quiet chip is a tag. A tinted chip is a discount. Grey is disabled or coming soon. Third-party marks — Visa, Mastercard, DMCA — are desaturated so no outside brand colour lands on the page.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+  <style>
+    body { margin: 0; background: #0A0A0A; }
+    a { color: #A56BFF; text-decoration: none; }
+    a:hover { color: #C6A6FF; }
+    /* ── MOTION SYSTEM ─────────────────────────────────────────────
+       Ambient loops always run. Scroll-driven reveals only attach where
+       the browser supports view() timelines — the default state is fully
+       visible, so nothing ever hides if it does not.                */
+    @keyframes railX   { to { transform: translateX(-50%); } }
+    @keyframes railY   { to { transform: translateY(-50%); } }
+    @keyframes floaty  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+    @keyframes aura    { 0%, 100% { transform: translate(0, 0) scale(1); opacity: .85; }
+                         50%      { transform: translate(3%, -4%) scale(1.08); opacity: 1; } }
+    @keyframes sweep   { 0% { transform: translateX(-140%) skewX(-18deg); }
+                         60%, 100% { transform: translateX(320%) skewX(-18deg); } }
+    @keyframes softPulse { 0%, 100% { opacity: 1; transform: scale(1); }
+                           50%      { opacity: .45; transform: scale(.86); } }
+    @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(900%); } }
+
+    .rail   { display: flex; width: max-content; animation: railX 56s linear infinite; }
+    .rail:hover { animation-play-state: paused !important; }
+    .rail--fast { animation-duration: 34s; }
+    .rail--pay  { animation-duration: 46s; }
+    .fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+                    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+
+    .vwrap { overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent);
+              mask-image: linear-gradient(180deg, transparent, #000 11%, #000 89%, transparent); }
+    .vcol { display: flex; flex-direction: column; animation: railY 46s linear infinite; }
+    .vcol--b { animation-duration: 38s; animation-direction: reverse; }
+    .vcol--c { animation-duration: 54s; }
+    .vwrap:hover .vcol { animation-play-state: paused !important; }
+
+    .float { animation: floaty 7s ease-in-out infinite; }
+    .float--b { animation-duration: 9s; animation-delay: -2.5s; }
+    .float--c { animation-duration: 8s; animation-delay: -4s; }
+    .aura  { animation: aura 14s ease-in-out infinite; }
+    .dot   { animation: softPulse 2.4s ease-in-out infinite; }
+
+    .shine { position: relative; overflow: hidden; }
+    .shine::after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 42px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+      animation: sweep 5.5s ease-in-out infinite; }
+
+    .lift { transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s cubic-bezier(.22,1,.36,1); }
+    .lift:hover { transform: translateY(-6px); box-shadow: 0 40px 80px -50px rgba(0,0,0,.95); }
+    .lift-img { transition: transform .7s cubic-bezier(.22,1,.36,1); }
+    .lift:hover .lift-img { transform: scale(1.045); }
+
+    @keyframes rvUp    { from { opacity: 0; transform: translateY(42px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvLeft  { from { opacity: 0; transform: translateX(-52px); }  to { opacity: 1; transform: none; } }
+    @keyframes rvRight { from { opacity: 0; transform: translateX(52px); }   to { opacity: 1; transform: none; } }
+    @keyframes rvScale { from { opacity: 0; transform: scale(.93) translateY(24px); } to { opacity: 1; transform: none; } }
+    @keyframes rvWipe  { from { opacity: 0; clip-path: inset(0 100% 0 0); }  to { opacity: 1; clip-path: inset(0 0 0 0); } }
+    @keyframes rvBlur  { from { opacity: 0; filter: blur(14px); transform: translateY(20px); }
+                         to   { opacity: 1; filter: blur(0);    transform: none; } }
+    @keyframes parUp   { from { transform: translateY(60px); } to { transform: translateY(-60px); } }
+    @keyframes parDown { from { transform: translateY(-34px); } to { transform: translateY(34px); } }
+    @keyframes growW   { from { width: 0; } }
+
+    @supports (animation-timeline: view()) {
+      .rv, .rv-l, .rv-r, .rv-s, .rv-w, .rv-b {
+        animation-timeline: view(); animation-fill-mode: both;
+        animation-timing-function: cubic-bezier(.22,1,.36,1);
+        animation-range: entry 6% cover 32%;
+      }
+      .rv   { animation-name: rvUp; }
+      .rv-l { animation-name: rvLeft; }
+      .rv-r { animation-name: rvRight; }
+      .rv-s { animation-name: rvScale; }
+      .rv-w { animation-name: rvWipe; }
+      .rv-b { animation-name: rvBlur; }
+      .d1 { animation-range: entry 9%  cover 35%; }
+      .d2 { animation-range: entry 12% cover 38%; }
+      .d3 { animation-range: entry 15% cover 41%; }
+      .d4 { animation-range: entry 18% cover 44%; }
+      .d5 { animation-range: entry 21% cover 47%; }
+      .par   { animation: parUp linear both;   animation-timeline: view(); animation-range: cover; }
+      .par-r { animation: parDown linear both; animation-timeline: view(); animation-range: cover; }
+      .bar   { animation: growW linear both;   animation-timeline: view(); animation-range: entry 10% cover 40%; }
+    }
+
+    .demo { background: #131316; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .stage { height: 118px; border-radius: 13px; background: #191920; overflow: hidden; position: relative;
+             display: flex; align-items: center; justify-content: center; }
+    .chip { height: 34px; padding: 0 14px; border-radius: 10px; background: #262032; color: #DDD7E8;
+            font-size: 12.5px; display: flex; align-items: center; white-space: nowrap; }
+    .tile { width: 62px; height: 62px; border-radius: 14px; background: linear-gradient(140deg, #A56BFF, #5A18C7); }
+    @keyframes demoUp    { 0%, 12% { opacity: 0; transform: translateY(34px); } 46%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-14px); } }
+    @keyframes demoLeft  { 0%, 12% { opacity: 0; transform: translateX(-46px); } 46%, 88% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateX(20px); } }
+    @keyframes demoBlur  { 0%, 12% { opacity: 0; filter: blur(14px); } 46%, 88% { opacity: 1; filter: blur(0); } 100% { opacity: 0; filter: blur(8px); } }
+    @keyframes demoWipe  { 0%, 12% { clip-path: inset(0 100% 0 0); } 46%, 88% { clip-path: inset(0 0 0 0); } 100% { clip-path: inset(0 0 0 100%); } }
+    @keyframes demoBar   { 0%, 10% { width: 0; } 55%, 90% { width: 78%; } 100% { width: 0; } }
+    .loopUp   { animation: demoUp 4.2s cubic-bezier(.22,1,.36,1) infinite; }
+    .loopLeft { animation: demoLeft 4.6s cubic-bezier(.22,1,.36,1) infinite; }
+    .loopBlur { animation: demoBlur 4.4s cubic-bezier(.22,1,.36,1) infinite; }
+    .loopWipe { animation: demoWipe 4.8s cubic-bezier(.22,1,.36,1) infinite; }
+    .loopBar  { animation: demoBar 4.4s cubic-bezier(.22,1,.36,1) infinite; }
+  </style>
+</helmet>
+
+<div style="width: 1400px; background: #0A0A0A; color: #F4F2F7; font-family: Poppins, system-ui, sans-serif; -webkit-font-smoothing: antialiased; padding: 56px 60px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 44px;">
+
+  <div style="display: flex; flex-direction: column; gap: 10px;">
+    <span style="font-size: 11.5px; letter-spacing: .26em; color: #7E7889;">MOTION</span>
+    <h2 style="margin: 0; font-size: 36px; font-weight: 600; letter-spacing: -.035em;">How the store moves</h2>
+    <p style="margin: 0; font-size: 14.5px; line-height: 1.7; color: #8B8598; max-width: 800px;">
+      Two families. <b style="color: #C6C1D0; font-weight: 500;">Ambient</b> loops run forever and carry no
+      information — rails, drifting auras, the shine on a primary button.
+      <b style="color: #C6C1D0; font-weight: 500;">Reveals</b> are driven by scroll position, not by a timer,
+      so nothing plays until you actually reach it. Every reveal degrades to
+      "already visible" where scroll timelines are unsupported, so no content can
+      ever be trapped behind an animation that never fires.
+    </p>
+  </div>
+
+  <!-- reveals -->
+  <div style="display: flex; flex-direction: column; gap: 18px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">SCROLL REVEALS</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;">
+      <div class="demo">
+        <div class="stage"><div class="tile loopUp"></div></div>
+        <span style="font-size: 15px; font-weight: 600;">Rise</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">The default. 42px up, opacity in, over the first third of the element entering the viewport.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.rv</span>
+      </div>
+      <div class="demo">
+        <div class="stage"><div class="tile loopLeft"></div></div>
+        <span style="font-size: 15px; font-weight: 600;">Slide in</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Left and right pairs on split layouts — gallery from one side, buy panel from the other.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.rv-l · .rv-r</span>
+      </div>
+      <div class="demo">
+        <div class="stage"><div class="tile loopBlur"></div></div>
+        <span style="font-size: 15px; font-weight: 600;">Focus in</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Blur to sharp. Reserved for one thing per page — the hero wordmark.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.rv-b</span>
+      </div>
+      <div class="demo">
+        <div class="stage"><div class="tile loopWipe"></div></div>
+        <span style="font-size: 15px; font-weight: 600;">Wipe</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">A clip-path sweep for section rules and headline underlines.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.rv-w</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ambient -->
+  <div style="display: flex; flex-direction: column; gap: 18px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">AMBIENT LOOPS</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;">
+      <div class="demo">
+        <div class="stage fade" style="justify-content: flex-start; padding-left: 14px;">
+          <div class="rail rail--fast" style="gap: 10px; align-items: center;">
+            <sc-for list="{{railDemo}}" as="c" hint-placeholder-count="12">
+              <span class="chip">{{c.label}}</span>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Horizontal rail</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Package rails, the trust strip and recent payments. Two identical halves, so the loop is seamless. Pauses on hover.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.rail · 34–56s</span>
+      </div>
+      <div class="demo">
+        <div class="stage vwrap" style="align-items: flex-start; padding: 0 14px;">
+          <div class="vcol" style="gap: 8px; animation-duration: 16s; width: 100%;">
+            <sc-for list="{{colDemo}}" as="c" hint-placeholder-count="12">
+              <span class="chip" style="width: 100%; flex: 0 0 auto;">{{c.label}}</span>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Vertical columns</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">The review wall. Three columns at different speeds, the middle one reversed, masked top and bottom.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.vcol · 38–54s</span>
+      </div>
+      <div class="demo">
+        <div class="stage">
+          <div class="aura" style="position: absolute; inset: -30%; background: radial-gradient(circle at 40% 50%, rgba(123,44,255,.5), transparent 60%); filter: blur(20px);"></div>
+          <div class="float tile" style="position: relative;"></div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Float and aura</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Hero interface cards drift on a 7–9s cycle; the purple wash behind them breathes on 14s.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.float · .aura</span>
+      </div>
+      <div class="demo">
+        <div class="stage">
+          <span class="shine" style="height: 44px; padding: 0 24px; border-radius: 12px; background: linear-gradient(120deg, {{accent}}, #5A18C7); color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center;">Add to cart</span>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Shine</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">A single light sweep across primary actions every 5.5s. Never on two elements in the same viewport.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.shine</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- state + parallax -->
+  <div style="display: flex; flex-direction: column; gap: 18px;">
+    <span style="font-size: 12px; letter-spacing: .2em; color: #7E7889;">STATE AND DEPTH</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;">
+      <div class="demo">
+        <div class="stage" style="padding: 0 18px;">
+          <div style="width: 100%; height: 8px; border-radius: 8px; background: #221E2B; overflow: hidden;">
+            <div class="loopBar" style="height: 100%; border-radius: 8px; background: linear-gradient(90deg, #5A18C7, {{accent}});"></div>
+          </div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Meters fill on entry</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Community goal, uptime, tier ladders and the rating histogram all grow from zero as they scroll in.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.bar</span>
+      </div>
+      <div class="demo">
+        <div class="stage">
+          <div style="display: flex; align-items: baseline; gap: 4px;">
+            <span style="font-size: 30px; font-weight: 600; letter-spacing: -.03em;">{{counter}}</span>
+            <span style="font-size: 20px; font-weight: 600; color: {{accent}};">+</span>
+          </div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Counters</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Every headline number eases up once on mount over 1.9s. Cubic ease-out, never a linear tick.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">componentDidMount</span>
+      </div>
+      <div class="demo">
+        <div class="stage" style="overflow: hidden;">
+          <div class="lift" style="width: 132px; border-radius: 12px; overflow: hidden;">
+            <img class="lift-img" src="ui-hud.jpg" alt="" style="width: 100%; display: block;">
+          </div>
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Card lift</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">Six pixels up, a longer shadow, and the artwork inside scales 4.5%. Hover this one.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.lift · .lift-img</span>
+      </div>
+      <div class="demo">
+        <div class="stage" style="overflow: hidden;">
+          <img src="bg-city.jpg" alt="" class="float" style="width: 130%; max-width: none; opacity: .8;">
+        </div>
+        <span style="font-size: 15px; font-weight: 600;">Parallax plate</span>
+        <p style="margin: 0; font-size: 13px; line-height: 1.6; color: #8B8598;">The hero skyline moves against the page as you scroll, masked out before it reaches the content.</p>
+        <span style="font-family: ui-monospace, monospace; font-size: 11.5px; color: #A56BFF;">.par · .par-r</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- rules -->
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;">
+    <sc-for list="{{rules}}" as="r" hint-placeholder-count="3">
+      <div style="background: #131316; border-radius: 20px; padding: 26px 24px; display: flex; flex-direction: column; gap: 10px;">
+        <span style="font-size: 16px; font-weight: 600; letter-spacing: -.02em;">{{r.title}}</span>
+        <p style="margin: 0; font-size: 13.5px; line-height: 1.75; color: #8B8598;">{{r.body}}</p>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+</x-dc>
+
+<script data-dc-script data-props='{
+  "accent": {"editor": "color", "default": "#7B2CFF", "options": ["#7B2CFF", "#A56BFF", "#5A18C7", "#3B0066"], "section": "Brand"}
+}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { k: 0 };
+  }
+  componentDidMount() {
+    const dur = 1900;
+    const t0 = (window.performance || Date).now();
+    const step = () => {
+      const now = (window.performance || Date).now();
+      const p = Math.min(1, (now - t0) / dur);
+      this.setState({ k: 1 - Math.pow(1 - p, 3) });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  renderVals() {
+    const rail = [
+      { label: 'Instant delivery' }, { label: 'Escrow' }, { label: '0.01ms idle' },
+      { label: 'Free updates' }, { label: 'ESX' }, { label: 'QBCore' }
+    ];
+    const col = [
+      { label: 'Five stars' }, { label: 'Verified' }, { label: 'Fast support' },
+      { label: 'Clean code' }, { label: 'Great docs' }, { label: 'Recommended' }
+    ];
+    return {
+      accent: this.props.accent ?? '#7B2CFF',
+      counter: Math.round(41820 * this.state.k).toLocaleString('en-US'),
+      railDemo: rail.concat(rail),
+      colDemo: col.concat(col),
+      rules: [
+        { title: 'Motion earns its place', body: 'Every animation either shows structure arriving, keeps a long list alive, or confirms a state change. Nothing moves for decoration alone, and nothing pulses or bounces.' },
+        { title: 'One thing at a time', body: 'A viewport gets one shine, one aura and at most one rail. Staggers cap at five steps so a grid finishes arriving before you finish reading its heading.' },
+        { title: 'Always degradable', body: 'Reveals sit inside a support query and default to visible. Rails pause on hover, and one Motion switch in the tweak panel stops every loop on the page at once.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

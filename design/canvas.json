@@ -1,0 +1,158 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Storefront"
+    },
+    {
+      "id": "page-2",
+      "name": "Popups & modules"
+    },
+    {
+      "id": "page-3",
+      "name": "Mobile & system"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "title": "Home",
+      "page": "page-1",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 6250,
+      "is_interactive": true
+    },
+    {
+      "file": "Category.dc.html",
+      "title": "Category",
+      "page": "page-1",
+      "x": 1600,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "is_interactive": true
+    },
+    {
+      "file": "Product.dc.html",
+      "title": "Package page",
+      "page": "page-1",
+      "x": 3200,
+      "y": 0,
+      "w": 1440,
+      "h": 3260,
+      "is_interactive": true
+    },
+    {
+      "file": "Cart.dc.html",
+      "title": "Basket & checkout",
+      "page": "page-1",
+      "x": 4800,
+      "y": 0,
+      "w": 1440,
+      "h": 2560,
+      "is_interactive": true
+    },
+    {
+      "file": "Popups.dc.html",
+      "title": "Popups",
+      "page": "page-2",
+      "x": 0,
+      "y": 0,
+      "w": 1560,
+      "h": 2800
+    },
+    {
+      "file": "Modules.dc.html",
+      "title": "Module library",
+      "page": "page-2",
+      "x": 1720,
+      "y": 0,
+      "w": 1440,
+      "h": 1990
+    },
+    {
+      "file": "Motion.dc.html",
+      "title": "Motion system",
+      "page": "page-3",
+      "x": 0,
+      "y": 0,
+      "w": 1400,
+      "h": 1720
+    },
+    {
+      "file": "Mobile.dc.html",
+      "title": "Mobile",
+      "page": "page-3",
+      "x": 1560,
+      "y": 0,
+      "w": 390,
+      "h": 2280,
+      "is_interactive": true
+    },
+    {
+      "file": "System.dc.html",
+      "title": "Design system",
+      "page": "page-3",
+      "x": 2110,
+      "y": 0,
+      "w": 1400,
+      "h": 1780
+    }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "page": "page-1",
+      "x": 0,
+      "y": -300,
+      "w": 470,
+      "text": "DINO store, built on the XENON-PRO feature set and the theme's own\nassets \u2014 Tebex, Cfx.re, Discord, DMCA, Visa and Mastercard marks, and\nits Los Santos plate re-tinted as the hero backdrop. No borders, no\ncolour outside the purple scale."
+    },
+    {
+      "id": "motion",
+      "page": "page-1",
+      "x": 520,
+      "y": -300,
+      "w": 440,
+      "text": "Scroll-driven reveals throughout: rise, slide, focus-in, wipe, and\nmeters that fill as they enter. Ambient loops carry the rails, the\nhero drift and the button shine. Counters ease up on mount. One Motion\nswitch stops every loop."
+    },
+    {
+      "id": "reviews",
+      "page": "page-1",
+      "x": 0,
+      "y": 4200,
+      "w": 470,
+      "text": "The review wall you asked for: three columns drifting at different\nspeeds, the middle one reversed, masked top and bottom, each card with\nits phrase pulled out in lilac. Hover holds all three."
+    },
+    {
+      "id": "popupnote",
+      "page": "page-2",
+      "x": 0,
+      "y": -230,
+      "w": 470,
+      "text": "The options popup is the one XENON-PRO opens between \"Add to cart\"\nand the basket \u2014 CFX key check, framework select, accent picker, paid\nextras, quantity and a running total."
+    },
+    {
+      "id": "modnote",
+      "page": "page-2",
+      "x": 1720,
+      "y": -230,
+      "w": 440,
+      "text": "Nine Tebex module slots plus three of ours. Six of these are empty\nstubs in the reference theme."
+    },
+    {
+      "id": "motionnote",
+      "page": "page-3",
+      "x": 0,
+      "y": -230,
+      "w": 460,
+      "text": "Every animation in the store, running live and labelled with the class\nthat drives it. Hover the card-lift demo."
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}
